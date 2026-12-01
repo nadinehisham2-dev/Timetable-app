@@ -2095,7 +2095,8 @@ function openReminders() {
   const placeOpts = `<option value="all">All places</option>` + db.places.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   const perm = 'Notification' in window ? Notification.permission : 'unsupported';
   showSheet('Reminders', `
-    ${supaOn() ? `<div class="box" id="pushBox" style="margin:0 0 6px">Checking notifications…</div>` : ''}
+    ${supaOn() ? `<div class="box" id="pushBox" style="margin:0 0 6px">Checking notifications…</div>
+      <button class="secondary" id="siriBtn" style="margin:0 0 12px">🎙️ Add reminders with Siri</button>` : ''}
     <div class="meta">To remind you of one item only, open it and pick a reminder in Edit. Use this to set reminders for many items at once.</div>
     <label>Set reminders for</label><select id="rPlace">${placeOpts}</select>
     <label>Remind me</label>${remindPicker('rWhen', 30)}
@@ -2117,7 +2118,7 @@ function openReminders() {
     <label class="chk" style="text-transform:none;letter-spacing:0;font-size:15px;color:inherit"><input type="checkbox" id="xPrayers" ${Object.values(db.prayerRemind).some(v => v != null) ? 'checked' : ''}> Include prayer reminders</label>
     <button class="secondary" id="rExport">📅 Add next 3 months to Calendar</button>`}
     ${perm === 'default' && !supaOn() ? '<button class="secondary" id="rPerm">Allow pop-up notifications</button>' : ''}`, null, 'other');
-  if (supaOn()) renderPushBox();
+  if (supaOn()) { renderPushBox(); document.getElementById('siriBtn').onclick = openSiri; }
   wirePicker('rWhen');
   const pks = PRAYERS.filter(([k]) => k !== 'sunrise').map(([k]) => k);
   pks.forEach(k => { wirePicker('pr_' + k); wirePicker('pe_' + k); });
@@ -2432,6 +2433,62 @@ async function testPush() {
     const age = j.lastCheck ? Math.round((Date.now() - new Date(j.lastCheck)) / 1000) : null;
     msg(`Test sent to ${j.sent} of ${j.devices} device${j.devices === 1 ? '' : 's'}. ` + (age !== null && age < 180 ? `✅ Automatic checks are running (last one ${age}s ago).` : '⚠️ Automatic checks aren\'t running yet: check the Cron step, and that "Verify JWT" is off for the function.'));
   } catch (e) { msg('⚠️ Could not reach Supabase: ' + e.message); }
+}
+
+/* ================= Siri (Apple Shortcut → Supabase "siri" function) ================= */
+const SIRI_NAME = 'Timetable';
+const siriUrl = () => `${SUPA_URL}/functions/v1/siri`;
+function newSiriKey() { const a = new Uint8Array(18); crypto.getRandomValues(a); return [...a].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 32); }
+function openSiri() {
+  if (!supa.session) { showSheet('Siri', `<div class="meta">Sign in first: Siri adds things to your account, and they then appear on all your devices.</div><button class="primary" id="srSign">Sign in to sync</button>`, openReminders, 'other');
+    document.getElementById('srSign').onclick = openAccount; return; }
+  if (!db.siriKey) { db.siriKey = newSiriKey(); persist('Siri set up'); }
+  const copyRow = (label, val, id) => `<label>${label}</label><div class="two" style="align-items:center"><input type="text" readonly value="${esc(val)}" id="${id}" style="font-size:13px"><button class="secondary" data-copy="${id}" style="margin-top:0;flex:0 0 auto;width:auto">Copy</button></div>`;
+  showSheet('Siri', `
+    <div class="box">Say <b>"Hey Siri, ${SIRI_NAME}"</b>, and when Siri asks, say what to remember, e.g. <i>"take my laptop on Wednesday before uni"</i>.
+      <div class="meta" style="margin-top:6px">It's added to that day (as a task on Uni if you have Uni that day) with a reminder: at the time you say, or 1 hour before the place starts, or 8am. Reminders arrive as notifications, so turn notifications on above.</div></div>
+
+    <div class="lbl" style="margin-top:18px">Set up once (on your iPhone, about 2 minutes)</div>
+    <ol class="meta" style="padding-left:20px;line-height:1.6;margin:6px 0">
+      <li>Open the <b>Shortcuts</b> app → tap <b>+</b>. Name it <b>${SIRI_NAME}</b> (this is what you'll say to Siri).</li>
+      <li>Add the action <b>Dictate Text</b>. Tap its arrow and set <b>Stop Listening</b> to <i>After Pause</i>.</li>
+      <li>Add <b>Get Contents of URL</b>. Paste the <b>address</b> below. Tap the arrow: Method <b>POST</b>, Request Body <b>JSON</b>, then add two <b>Text</b> fields:<br>
+        <b>key</b> = your key below<br><b>text</b> = tap and choose <i>Dictated Text</i></li>
+      <li>Add <b>Get Dictionary Value</b>: Get <b>Value</b> for key <b>say</b>.</li>
+      <li>Add <b>Speak Text</b> (or Show Result) with <i>Dictionary Value</i>. Done ✓</li>
+    </ol>
+    ${copyRow('Address', siriUrl(), 'srUrl')}
+    ${copyRow('Your key (keep it private)', db.siriKey, 'srKey')}
+
+    <div class="lbl" style="margin-top:20px">Try it here</div>
+    <input type="text" id="srText" placeholder="e.g. take my laptop on Wednesday before uni" autocomplete="off" enterkeyhint="send">
+    <div style="height:8px"></div><button class="primary" id="srTry">Add</button>
+    <div class="box" id="srOut" style="display:none;margin-top:10px"></div>
+
+    <button class="secondary" id="srNew" style="margin-top:22px">Make a new key</button>
+    <div class="meta">Use this if someone else saw your key. The old one stops working, so paste the new key into the shortcut.</div>`, openReminders, 'other');
+  body.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const inp = document.getElementById(b.dataset.copy);
+    try { await navigator.clipboard.writeText(inp.value); toast('Copied ✓'); } catch (e) { inp.select(); toast('Select and copy it'); }
+  });
+  const out = document.getElementById('srOut'), txtIn = document.getElementById('srText'), go = document.getElementById('srTry');
+  go.onclick = async () => {
+    const text = txtIn.value.trim(); if (!text) return toast('Type something to add first');
+    go.disabled = true; out.style.display = ''; out.textContent = 'Adding…';
+    try {
+      await supaPush();   // make sure the server has the latest calendar (and the key)
+      const res = await fetch(siriUrl(), { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ key: db.siriKey, text }) });
+      const j = await res.json().catch(() => ({}));
+      if (res.status === 404) out.innerHTML = '⚠️ The Siri receiver isn\'t set up in Supabase yet: add the function named <b>siri</b> (Verify JWT off).';
+      else { out.textContent = (res.ok ? '✅ ' : '⚠️ ') + (j.say || 'Something went wrong (' + res.status + ')'); if (res.ok) { txtIn.value = ''; await supaPull(); } }
+    } catch (e) { out.textContent = '⚠️ Could not reach Supabase: ' + e.message; }
+    go.disabled = false;
+  };
+  txtIn.addEventListener('keydown', ev => { if (ev.key === 'Enter') go.click(); });
+  document.getElementById('srNew').onclick = () => ask('Make a new key?', 'Your Siri shortcut will stop working until you paste the new key into it.', [
+    { label:'Yes, new key', cls:'danger', fn:() => { db.siriKey = newSiriKey(); persist('New Siri key'); openSiri(); toast('New key made. Paste it into your shortcut.'); } },
+    { label:'Cancel', fn:openSiri },
+  ], openSiri);
 }
 
 /* ================= Account & sync (installed app, outside Claude) ================= */
