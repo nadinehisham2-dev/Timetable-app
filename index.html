@@ -50,6 +50,10 @@
   .btn-link { background:none; border:none; color:var(--accent); font-size:17px; padding:6px 8px; cursor:pointer; }
   .icon-btn { background:none; border:none; color:var(--accent); font-size:20px; padding:4px 8px; cursor:pointer; line-height:1; }
   .spacer { flex:1; }
+  .icon-btn.navarrow { font-size:28px; padding:2px 10px 6px; min-width:40px; min-height:40px; }
+  .row2 .tb.pick { padding:7px 11px; font-size:14px; margin-left:2px; }
+  .todaybar .tb { padding:7px 11px; font-size:13px; }
+  @media (max-width:440px) { .hide-s { display:none; } .icon-btn.navarrow { padding:2px 6px 6px; min-width:34px; } }
   #today { white-space:nowrap; display:inline-flex; align-items:baseline; gap:4px; padding:6px 4px 6px 6px; }
   .tdate { font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; }
   @media (max-width:440px) { .row1 { gap:4px; } .title { font-size:19.5px; } #today { font-size:16px; padding-left:2px; padding-right:0; } .hist { padding:3px 1px; } .hist svg { width:19px; height:19px; } }
@@ -68,6 +72,7 @@
     .wk-head { position:sticky; top:0; z-index:6; background:var(--bg); }
     header { padding-top:6px; }
     .title { font-size:24px; }
+    .bnav { position:sticky; bottom:0; }
   }
   @media (max-width:440px) { .row2 { gap:2px; } .icon-btn { padding:4px 5px; font-size:19px; } .seg button { padding:5px 9px; } }
   #sync { cursor:pointer; }
@@ -76,7 +81,7 @@
   .chips { display:flex; gap:6px; overflow-x:auto; padding:8px 0 4px; scrollbar-width:none; }
   .chips::-webkit-scrollbar { display:none; }
   .chip { flex:none; border:1px solid var(--line); background:var(--bg); color:var(--text); border-radius:16px;
-    padding:4px 11px; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:5px; }
+    padding:7px 13px; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:6px; min-height:36px; }
   .chip.on { border-color:transparent; background:var(--text); color:var(--bg); }
   #filterBar { display:flex; align-items:center; gap:10px; background:#fff4e5; color:#7a4a00; border-radius:10px; padding:6px 10px; font-size:13px; margin:2px 0 6px; }
   #filterBar span { flex:1; } #filterBar button { border:none; background:#7a4a00; color:#fff; border-radius:8px; padding:5px 10px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; }
@@ -200,6 +205,34 @@
   .chk .tdel { margin-left:auto; flex:none; display:flex; align-items:center; gap:3px; background:none; border:none; border-left:1px solid var(--line);
     color:var(--muted); font:inherit; font-size:12px; line-height:1; padding:2px 2px 2px 9px; cursor:pointer; }
   .chk .tdel svg { width:15px; height:15px; }
+  .entry .chk { touch-action:pan-y; transition:transform .18s ease, background-color .15s; position:relative; }
+  .entry .chk.swiping { transition:none; }
+  .entry .chk.sw-r { background:#d3f5e3; } .entry .chk.sw-l { background:#ffd9d4; }
+  @media (prefers-color-scheme: dark) { .entry .chk.sw-r { background:#1d4d33; } .entry .chk.sw-l { background:#5a221b; } }
+  .entry .top .more { background:none; border:none; color:var(--muted); font-size:22px; line-height:1; padding:0 4px 6px 12px; cursor:pointer; font-weight:700; letter-spacing:1px; }
+  .entry .top .more:active { color:var(--text); }
+  .swhint { font-size:12px; color:var(--muted); text-align:center; margin:-2px 0 10px; }
+  /* Bottom bar */
+  .bnav { display:flex; align-items:flex-end; justify-content:space-around; border-top:1px solid var(--line); background:var(--bg);
+    padding:4px 6px calc(4px + env(safe-area-inset-bottom)); flex:none; z-index:5; }
+  .bn { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; background:none; border:none; color:var(--muted);
+    font-size:11px; padding:6px 0 2px; min-height:48px; cursor:pointer; }
+  .bn svg { color:var(--text); } .bn:disabled { opacity:.35; cursor:default; } .bn:active:not(:disabled) svg { color:var(--accent); }
+  .bn.fab { flex:none; width:58px; height:58px; min-height:0; border-radius:50%; background:var(--accent); justify-content:center; margin:-22px 6px 4px;
+    box-shadow:0 4px 14px rgba(224,83,61,.45); padding:0; }
+  .bn.fab svg { color:#fff; } .bn.fab:active { transform:scale(.94); }
+  .tsum { display:flex; align-items:center; gap:10px; background:var(--soft); border-radius:12px; padding:9px 8px 9px 12px; margin:4px 0 6px; font-size:14px; cursor:pointer; line-height:1.35; }
+  .tsum > span { flex:1; } .tsum b { font-weight:700; } .tsum .np { color:var(--prayer); font-weight:600; }
+  .tsum button { background:none; border:none; color:var(--muted); font-size:18px; padding:2px 6px; cursor:pointer; }
+  .menu-list button { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid var(--line);
+    padding:15px 4px; font-size:17px; color:var(--text); cursor:pointer; }
+  .menu-list button:disabled { opacity:.4; } .menu-list button small { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
+  .menu-list .mi { font-size:22px; width:30px; text-align:center; flex:none; }
+  .ovb { position:absolute; right:2px; min-width:22px; height:20px; border-radius:10px; font-size:11px; font-weight:700; display:flex; align-items:center;
+    justify-content:center; padding:0 5px; z-index:3; cursor:pointer; box-shadow:0 0 0 2px var(--bg), 0 1px 4px rgba(0,0,0,.3); }
+  .qa-tools { display:flex; gap:8px; margin-top:8px; align-items:center; }
+  .qa-tools button { border:1px solid var(--line); background:var(--bg); color:var(--text); border-radius:16px; padding:7px 13px; font-size:14px; cursor:pointer; }
+  .qa-tools button.rec { background:#ff3b30; color:#fff; border-color:#ff3b30; }
   .chk .tdel:active { color:#ff3b30; }
   .chk input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--accent); }
   .entry .note { margin-top:4px; color:var(--muted); font-size:14px; white-space:pre-wrap; }
@@ -267,9 +300,9 @@
   #sPlaces button.on { background:var(--c); color:var(--ci,#fff); border-style:solid; border-color:var(--c); }
   .preview { background:var(--soft); border-radius:12px; padding:12px; font:13px/1.45 -apple-system, system-ui, sans-serif; white-space:pre-wrap; max-height:220px; overflow:auto; margin:0 0 10px; }
   .warnbox { border:1.5px solid var(--accent); }
-  .todaybar { display:flex; gap:6px; overflow-x:auto; padding:8px 0 2px; scrollbar-width:none; }
+  .todaybar { display:flex; flex-wrap:wrap; gap:6px; padding:8px 0 2px; }
   .todaybar::-webkit-scrollbar { display:none; }
-  .tb { flex:none; border:none; background:var(--soft); color:var(--text); border-radius:12px; padding:6px 11px; font-size:13px; cursor:pointer; white-space:nowrap; }
+  .tb { flex:none; border:none; background:var(--soft); color:var(--text); border-radius:12px; padding:8px 12px; font-size:14px; cursor:pointer; white-space:nowrap; }
   .tb small { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.3px; }
   .tb .np { color:var(--prayer); }
   .repline { font-size:13px; color:var(--muted); margin:4px 0 2px; }
@@ -343,10 +376,11 @@
   .tbtns button { border:none; border-radius:10px; padding:9px 14px; font-size:15px; cursor:pointer; }
   .tnext { background:var(--accent); color:#fff; font-weight:600; } .tback { background:var(--soft); color:var(--text); } .tskip { background:none; color:var(--muted); padding-left:0 !important; }
   @media (prefers-reduced-motion:reduce) { .tspot, .tcard { transition:none; } }
-  .toast { position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(200%);
+  .toast { position:fixed; left:50%; bottom:calc(86px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(200%);
     background:#222; color:#fff; border-radius:12px; padding:10px 14px; display:flex; gap:14px; align-items:center;
     z-index:30; transition:transform .2s ease; max-width:92vw; font-size:15px; box-shadow:0 4px 20px rgba(0,0,0,.3); }
-  .toast.show { transform:translateX(-50%) translateY(0); }
+  .toast { pointer-events:none; opacity:0; transition:transform .2s ease, opacity .2s ease; }
+  .toast.show { transform:translateX(-50%) translateY(0); pointer-events:auto; opacity:1; }
   .toast button { background:none; border:none; color:#ffb19f; font-weight:700; font-size:15px; cursor:pointer; }
 </style>
 </head>
@@ -356,30 +390,35 @@
   <div class="row1">
     <div class="title"><b id="mName"></b> <span id="yName"></span></div>
     <div style="display:flex;align-items:center;gap:2px">
-      <button class="icon-btn hist" id="undoBtn" aria-label="Undo" title="Undo" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
-      <button class="icon-btn hist" id="redoBtn" aria-label="Redo" title="Redo" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
-      <button class="icon-btn hist helpb" id="helpBtn" aria-label="Help" title="Help"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10" stroke-dasharray="2.6 2.6"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" stroke-width="2.3"/><circle cx="12" cy="17.4" r="1.15" fill="currentColor" stroke="none"/></svg></button>
       <button class="btn-link" id="today">Today <span class="tdate" id="tDate"></span></button>
     </div>
   </div>
   <div class="row2">
     <div class="seg"><button id="vMonth" class="on">Month</button><button id="vWeek">Week</button></div>
-    <button class="icon-btn" id="prev" aria-label="Previous">‹</button>
-    <button class="icon-btn" id="next" aria-label="Next">›</button>
-    <span class="spacer"></span>
-    <button class="icon-btn" id="shareBtn" aria-label="Share schedule">📤</button>
-    <button class="icon-btn" id="searchBtn" aria-label="Search">🔍</button>
-    <button class="icon-btn" id="remBtn" aria-label="Reminders">🔔</button>
-    <button class="icon-btn" id="setBtn" aria-label="Settings">⚙️</button>
-  </div>
-  <div class="todaybar" id="todayBar"></div>
-  <div class="row2" style="margin-top:2px">
+    <button class="icon-btn navarrow" id="prev" aria-label="Previous">‹</button>
+    <button class="icon-btn navarrow" id="next" aria-label="Next">›</button>
+    <button class="tb pick" id="pickDay" aria-label="Go to a day">📅<span class="hide-s"> Go to</span></button>
     <span class="spacer"></span><button class="badge" id="todoBadge" style="display:none"></button><span class="info" id="sync">Saved on this device</span>
   </div>
+  <div class="todaybar" id="todayBar"></div>
   <div class="chips" id="chips"></div>
+  <div class="tsum" id="todaySum" style="display:none"></div>
 </header>
 
 <div id="main"></div>
+
+<!-- Bottom bar: the buttons you use most, within thumb reach -->
+<nav class="bnav" id="bnav">
+  <button class="bn" id="undoBtn" aria-label="Undo" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button>
+  <button class="bn" id="searchBtn" aria-label="Search"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><span>Search</span></button>
+  <button class="bn fab" id="qaBtn" aria-label="Quick add"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="bn" id="remBtn" aria-label="Reminders"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span>Reminders</span></button>
+  <button class="bn" id="moreBtn" aria-label="More"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg><span>More</span></button>
+</nav>
+<!-- These live in the "More" menu; kept here so everything that uses them still works -->
+<div hidden>
+  <button id="redoBtn" disabled></button><button id="helpBtn"></button><button id="shareBtn"></button><button id="setBtn"></button>
+</div>
 
 <div class="overlay" id="overlay"></div>
 <div class="sheet" id="sheet" role="dialog">
@@ -435,7 +474,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 function todayIsoRaw() { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; }
 let db = (() => { try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return normalize(null); } })();
 let ui = (() => { try { return { mode:'month', filter:[], ...JSON.parse(localStorage.getItem(UIKEY)) }; } catch (e) { return { mode:'month', filter:[] }; } })();
-const saveUI = () => { try { localStorage.setItem(UIKEY, JSON.stringify({ mode:ui.mode, filter:ui.filter, ts:ui.ts })); } catch (e) {} };
+const saveUI = () => { try { localStorage.setItem(UIKEY, JSON.stringify({ mode:ui.mode, filter:ui.filter, ts:ui.ts, swOk:ui.swOk })); } catch (e) {} };
 const applyTextSize = () => document.documentElement.style.setProperty('--ts', ui.ts || 1);
 function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
 /* Undo / redo history: every saved change keeps a copy of how things were just before it */
@@ -873,11 +912,19 @@ function renderWeek(fitH) {
       it.lane = lane; cluster.push(it); clusterEnd = Math.max(clusterEnd, it.f);
     });
     closeC();
-    const boxes = [];
+    const boxes = [], badgeTops = [], narrow = (main.clientWidth || window.innerWidth) < 640;
     items.forEach(it => {
       const en = it.en, p = place(en.placeId);
       const top = Math.max(0, y(it.s)), h = Math.max(Math.min(22, H - 2), Math.min(y(W1), y(it.f)) - top - 2);
-      const left = it.lane / it.cols * 100, width = 100 / it.cols, alt = it.cols > 1 && it.lane % 2;
+      // On a phone the day columns are narrow: instead of squeezing overlaps into slivers, the first one gets the full
+      // width and each other one shows as a small "+1" badge (tap it to see the day)
+      if (narrow && it.cols > 1 && it.lane > 0) {
+        let bt = top; while (badgeTops.some(b => Math.abs(b - bt) < 22)) bt += 22; badgeTops.push(bt);
+        c += `<div class="ovb" style="top:${bt + 2}px;background:${esc(p.color)};color:${ink(p.color)}" data-ovday="${it.date}" title="${esc(p.name)} ${fmtRange(en.start, en.end)}">+1</div>`;
+        return;
+      }
+      const full = narrow && it.cols > 1;
+      const left = full ? 0 : it.lane / it.cols * 100, width = full ? 100 : 100 / it.cols, alt = !full && it.cols > 1 && it.lane % 2;
       boxes.push({ top, bot: top + h, left, width });
       const dn = doneSet(en, it.date);
       const tasks = en.tasks.map((t, ti) => t ? `<span class="bt${dn.has(ti) ? ' done' : ''}">${taskT(en, ti) ? `<i class="btt">${fmtTime(taskT(en, ti))}</i>` : ''}${esc(t)}</span>` : '').join('');
@@ -934,6 +981,7 @@ function render() {
 }
 
 main.addEventListener('click', e => {
+  const ob = e.target.closest('[data-ovday]'); if (ob) { openDay(ob.dataset.ovday); return; }
   const blk = e.target.closest('[data-id]');
   if (blk) { openEditor(blk.dataset.date, blk.dataset.id); return; }
   const c = e.target.closest('.cell[data-date], .wk-head [data-date], .wk-col[data-date]');
@@ -964,23 +1012,53 @@ function bindSwipe(el) {
 }
 const endMin = e => toMin(e.end) > toMin(e.start) ? toMin(e.end) : toMin(e.start) + 60;
 const inTime = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
+/* Short summary of today, shown when the app opens (and again after it's been away a while) */
+let sumShow = true, sumTimer = null;
+function renderTodaySum() {
+  const el = document.getElementById('todaySum'); if (!el) return;
+  if (!sumShow) { el.style.display = 'none'; return; }
+  const t = todayIso(), list = entriesFor(t, true), np = nextPrayer();
+  const tasks = list.reduce((n, e) => { const d = doneSet(e, t), dr = new Set(e.drop[t] || []); return n + e.tasks.filter((x, i) => x && !d.has(i) && !dr.has(i)).length; }, 0);
+  const parts = list.length ? list.slice(0, 3).map(e => `<b style="color:${txt(place(e.placeId).color)}">${esc(place(e.placeId).name)}</b>${e.start ? ' ' + fmtRange(e.start, e.end) : ''}`).join(', ') + (list.length > 3 ? ` +${list.length - 3}` : '') : 'Nothing planned';
+  el.innerHTML = `<span>☀️ <b>Today:</b> ${parts}${tasks ? ` · ${tasks} task${tasks > 1 ? 's' : ''} to do` : ''}${np ? ` · next prayer <span class="np">${np.name} ${fmtTime(np.time)}</span>` : ''}</span><button aria-label="Hide">✕</button>`;
+  el.style.display = '';
+  el.onclick = ev => { if (ev.target.closest('button')) { sumShow = false; renderTodaySum(); return; } cursor = parse(t); render(); openDay(t); };
+  clearTimeout(sumTimer); sumTimer = setTimeout(() => { sumShow = false; renderTodaySum(); }, 20000);
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 30 * 60000) { sumShow = true; renderTodaySum(); } });
+
+/* "More" menu: the things you need less often */
+function openMore() {
+  const last = redoStack.length ? redoStack[redoStack.length - 1].label : '';
+  showSheet('More', `<div class="menu-list">
+    <button data-m="redo" ${redoStack.length ? '' : 'disabled'}><span class="mi">↷</span><span>Redo<small>${last ? esc('Bring back: ' + last) : 'Nothing to redo'}</small></span></button>
+    <button data-m="share"><span class="mi">📤</span><span>Share & export<small>Send your schedule or add it to your phone's calendar</small></span></button>
+    <button data-m="set"><span class="mi">⚙️</span><span>Settings<small>Places, colours, text size, templates, backup</small></span></button>
+    <button data-m="help"><span class="mi">❓</span><span>Help & tour<small>Questions, ask Claude, see the tour again</small></span></button>
+  </div>`, null, 'other');
+  const go = { redo:() => { closeSheet(); redo(); }, share:openShare, set:openSettings, help:openHelp };
+  body.querySelectorAll('[data-m]').forEach(b => b.onclick = () => go[b.dataset.m]());
+}
+document.getElementById('moreBtn').onclick = openMore;
+document.getElementById('qaBtn').onclick = () => openQuick(todayIso());
+
 function updateNextPrayer() {   // the "today" bar at the top
   const now = new Date(), n = now.getHours() * 60 + now.getMinutes(), t = todayIso();
   const list = entriesFor(t, true).filter(e => e.start);
   const cur = list.filter(e => toMin(e.start) <= n && n < endMin(e));
   const nxt = list.find(e => toMin(e.start) > n);
   const chip = (e, label, extra) => `<button class="tb" data-today="1"><small>${label}</small> <b style="color:${txt(place(e.placeId).color)}">${esc(place(e.placeId).name)}</b> <span class="tm">${extra}</span></button>`;
-  let html = `<button class="tb pick" id="pickDay">📅 Go to a day ▾</button>`;
-  html += cur.map(e => chip(e, 'Now', e.end ? 'till ' + fmtTime(e.end) : fmtTime(e.start))).join('');
-  if (nxt) html += chip(nxt, 'Next', `${fmtTime(nxt.start)} · in ${inTime(toMin(nxt.start) - n)}`);
+  let html = '';
+  html += cur.map(e => chip(e, 'Now', e.end ? '→ ' + fmtTime(e.end) : fmtTime(e.start))).join('');
+  if (nxt) html += chip(nxt, 'Next', `${fmtTime(nxt.start)} (in ${inTime(toMin(nxt.start) - n)})`);
   if (!cur.length && !nxt) html += `<button class="tb" data-pick="1"><small>Today</small> ${list.length ? 'done for the day ✓' : 'nothing timed'}</button>`;
   const np = nextPrayer();
   if (np) html += `<button class="tb" data-today="1"><small>🕌</small> <b class="np">${np.name}</b> <span class="tm">${fmtTime(np.time)}</span></button>`;
-  html += `<button class="tb qa" id="qaBtn">＋ Quick add</button>`;
   const bar = document.getElementById('todayBar'); bar.innerHTML = html;
   bar.querySelectorAll('[data-today]').forEach(b => b.onclick = () => { cursor = parse(t); render(); openDay(t); });
-  bar.querySelectorAll('#pickDay, [data-pick]').forEach(b => b.onclick = openDayPicker);
-  document.getElementById('qaBtn').onclick = () => openQuick(sheetDay && sheetMode === 'day' ? sheetDay : t);
+  bar.querySelectorAll('[data-pick]').forEach(b => b.onclick = openDayPicker); document.getElementById('pickDay').onclick = openDayPicker;
+  renderTodaySum();
 }
 
 // Next day (after the given one) that a repeating item happens on
@@ -1151,9 +1229,10 @@ function quickTarget(o) {
 function openQuick(base) {
   showSheet('Quick add', `
     <textarea id="qaText" style="min-height:96px" placeholder="Write your plans in your own words, e.g.&#10;Sunday Mounir: call Mrs Hoda, order gloves. Monday uni 8-4 and gym at 9pm. Tomorrow buy a charger" autocomplete="off"></textarea>
-    <div class="meta" style="margin-top:6px">Write as much as you like. Each sentence (or "and then…") becomes its own plan, and tasks go to the place and day you mention.
-      If that place is already on that day, the tasks are added to it. Separate tasks with commas.<br>
-      Examples: <i>Clinic sat 2-7pm check-ups</i> · <i>Gym every tue 9pm</i> · <i>Uni every other sun 10am</i> · <i>Take my laptop wed before uni</i> · <i>Uni 12/12 10am remind 1h</i></div>
+    <div class="qa-tools"><button type="button" id="qaMic">🎤 Speak</button><button type="button" id="qaExBtn">Show examples</button></div>
+    <div class="meta" id="qaMicMsg" style="margin-top:6px;display:none"></div>
+    <div class="meta" id="qaEx" style="margin-top:8px;display:none">Each sentence becomes its own plan, and tasks join that place if it's already on that day. Separate tasks with commas. Tap one to try it:
+      <div class="quick">${['Clinic sat 2-7pm check-ups', 'Gym every tue 9pm', 'Uni every other sun 10am', 'Take my laptop wed before uni', 'Uni 12/12 10am remind 1h', 'Sunday Mounir: call Mrs Hoda. Monday gym 9pm'].map(x => `<button type="button">${esc(x)}</button>`).join('')}</div></div>
     <div id="qaPrev"></div>
     <div style="height:12px"></div>
     <div class="two"><button class="secondary" id="qaEdit" style="margin-top:0" disabled>Edit details</button><button class="primary" id="qaAdd" disabled>Add</button></div>`,
@@ -1255,6 +1334,27 @@ function openQuick(base) {
       : `Added ${live.length} things${days.size > 1 ? ` across ${days.size} days` : ''}${clash ? ' · ⚠️ ' + clash + ' overlaps' : ''}`, undo, 8000);
   };
   ed.onclick = () => { const o = items.find(x => !x.off && !x.nothing); if (!o) return; const item = apply(o); persist('added item'); render(); openEditor(item.date, item.id); };
+  // Examples (hidden until asked for)
+  const exBox = document.getElementById('qaEx'), exBtn = document.getElementById('qaExBtn');
+  exBtn.onclick = () => { const show = exBox.style.display === 'none'; exBox.style.display = show ? '' : 'none'; exBtn.textContent = show ? 'Hide examples' : 'Show examples'; };
+  exBox.querySelector('.quick').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; inp.value = (inp.value.trim() ? inp.value.trim() + '. ' : '') + b.textContent; upd(); };
+  // Speak instead of typing
+  const mic = document.getElementById('qaMic'), micMsg = document.getElementById('qaMicMsg');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  const stopRec = () => { if (rec) { try { rec.stop(); } catch (e) {} } };
+  mic.onclick = () => {
+    if (!SR) { micMsg.style.display = ''; micMsg.innerHTML = 'Speaking isn\'t available in this browser. Tap in the box, then tap the 🎤 on your keyboard to talk.'; inp.focus(); return; }
+    if (rec) return stopRec();
+    const before = inp.value.trim() ? inp.value.trim().replace(/[.!?]?$/, '. ') : '';
+    rec = new SR(); rec.lang = navigator.language || 'en-US'; rec.interimResults = true; rec.continuous = true;
+    rec.onresult = ev => { let t = ''; for (const res of ev.results) t += res[0].transcript; inp.value = before + t.trim(); upd(); };
+    rec.onerror = ev => { micMsg.style.display = ''; micMsg.textContent = ev.error === 'not-allowed' ? 'Microphone access is off. Allow it in Settings, or use the 🎤 on your keyboard.' : 'Couldn\'t hear that. Try again, or use the 🎤 on your keyboard.'; };
+    rec.onend = () => { rec = null; mic.classList.remove('rec'); mic.textContent = '🎤 Speak'; };
+    try { rec.start(); mic.classList.add('rec'); mic.textContent = '■ Stop'; micMsg.style.display = ''; micMsg.textContent = 'Listening… say your plans, then tap Stop.'; }
+    catch (e) { rec = null; micMsg.style.display = ''; micMsg.textContent = 'Couldn\'t start the microphone. Use the 🎤 on your keyboard instead.'; }
+  };
+  setTimeout(() => { window.qaStop = stopRec; }, 0);
   setTimeout(() => inp.focus(), 250);
 }
 
@@ -1263,11 +1363,12 @@ const sheet = document.getElementById('sheet'), overlay = document.getElementByI
 const body = document.getElementById('sheetBody'), titleEl = document.getElementById('sheetTitle'), backBtn = document.getElementById('sheetBack');
 let backAction = null, sheetMode = null, sheetDay = null;
 function showSheet(title, html, back, mode) {
+  if (window.qaStop) { window.qaStop(); window.qaStop = null; }
   titleEl.textContent = title; body.innerHTML = html; body.scrollTop = 0; sheetMode = mode || 'other';
   backAction = back || null; backBtn.style.visibility = back ? 'visible' : 'hidden';
   sheet.classList.add('open'); overlay.classList.add('open');
 }
-function closeSheet() { sheet.classList.remove('open'); overlay.classList.remove('open'); sheetMode = null; render(); }
+function closeSheet() { if (window.qaStop) { window.qaStop(); window.qaStop = null; } sheet.classList.remove('open'); overlay.classList.remove('open'); sheetMode = null; render(); }
 overlay.onclick = closeSheet;
 document.getElementById('sheetClose').onclick = () => {
   if (sheetMode !== 'edit') return closeSheet();
@@ -1306,12 +1407,13 @@ function openDay(date) {
     html += `<div class="entry" data-edit="${e.id}" style="border-left-color:${esc(p.color)}">
       <div class="top"><span><span style="color:${txt(p.color)}">${esc(p.name)}</span>
         <span class="tm" style="color:${txt(p.color)}">${fmtRange(e.start, e.end)}</span>
-        </span></div>
+        </span><button class="more" data-menu="${e.id}" aria-label="More options for ${esc(p.name)}">⋯</button></div>
       ${e.tasks.map((t, i) => t ? `<div class="chk"><input type="checkbox" data-e="${e.id}" data-i="${i}" ${done.has(i) ? 'checked' : ''}><span class="${done.has(i) ? 'done' : ''}">${taskT(e, i) ? `<b class="tm ttm2">${fmtTime(taskT(e, i))}</b> ` : ''}${esc(t)}</span><button class="tdel" data-te="${e.id}" data-ti="${i}" aria-label="Delete this task" title="Delete this task only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>` : '').join('')}
       ${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}
       ${e.remind != null ? `<div class="meta">🔔 ${remindLabel(e.remind)}</div>` : ''}
     </div>`;
   });
+  if (list.some(e => e.tasks.some(Boolean)) && !ui.swOk) html += `<div class="swhint">Tip: swipe a task right to tick it, left to delete it</div>`;
   if (date === todayIso()) { const n = unfinished().length; if (n) html += `<button class="secondary" id="openTodo" style="margin:0 0 10px">↺ ${n} unfinished task${n > 1 ? 's' : ''} from earlier days</button>`; }
   html += `<button class="primary" id="addEntry">+ Add</button>
     <div class="two"><button class="secondary" id="tplApply">📋 Use a template</button><button class="secondary" id="tplSave" ${list.length ? '' : 'disabled style="opacity:.4"'}>Save day as template</button></div>`;
@@ -1325,7 +1427,11 @@ function openDay(date) {
 
   // Tap anywhere on a place card to edit it; only the checkbox itself ticks a task
   body.querySelectorAll('.tdel').forEach(b => b.onclick = ev => { ev.stopPropagation(); deleteTask(date, db.entries.find(x => x.id === b.dataset.te), +b.dataset.ti); });
-  body.querySelectorAll('[data-edit]').forEach(el => el.onclick = ev => { if (ev.target.closest('input[type=checkbox], .tdel')) return; openEditor(date, el.dataset.edit); });
+  body.querySelectorAll('[data-menu]').forEach(b => b.onclick = ev => { ev.stopPropagation(); itemMenu(date, b.dataset.menu); });
+  body.querySelectorAll('.entry .chk').forEach(row => bindSwipe(row,
+    () => { const cb = row.querySelector('input'); cb.checked = !cb.checked; cb.onchange(); },
+    () => row.querySelector('.tdel').click()));
+  body.querySelectorAll('[data-edit]').forEach(el => el.onclick = ev => { if (ev.target.closest('input[type=checkbox], .tdel, .more') || ev.target.closest('.chk[data-swiped]')) return; openEditor(date, el.dataset.edit); });
   body.querySelectorAll('.chk input').forEach(cb => cb.addEventListener('click', ev => ev.stopPropagation()));
   body.querySelectorAll('[data-edit]').forEach(el => bindLongPress(el, () => itemMenu(date, el.dataset.edit)));
   body.querySelectorAll('.chk input').forEach(cb => cb.onchange = () => {
@@ -1889,11 +1995,32 @@ function confirmDelete(date, orig, back) {
 }
 
 /* ===== Long-press menu on a place card ===== */
+// Swipe a task row: right → onRight (tick), left → onLeft (delete, which asks first)
+function bindSwipe(row, onRight, onLeft) {
+  let sx = 0, sy = 0, dx = 0, on = false, id = null;
+  const reset = () => { row.classList.remove('swiping', 'sw-r', 'sw-l'); row.style.transform = ''; on = false; id = null; };
+  row.addEventListener('pointerdown', ev => { if (ev.target.closest('input, .tdel')) return; sx = ev.clientX; sy = ev.clientY; dx = 0; id = ev.pointerId; on = false; });
+  row.addEventListener('pointermove', ev => {
+    if (id !== ev.pointerId) return;
+    const mx = ev.clientX - sx, my = ev.clientY - sy;
+    if (!on) { if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.5) { on = true; row.classList.add('swiping'); try { row.setPointerCapture(id); } catch (e) {} } else if (Math.abs(my) > 12) { id = null; return; } else return; }
+    dx = Math.max(-120, Math.min(120, mx));
+    row.style.transform = `translateX(${dx}px)`;
+    row.classList.toggle('sw-r', dx > 60); row.classList.toggle('sw-l', dx < -60);
+  });
+  const end = () => {
+    if (!on) { id = null; return; }
+    const d = dx; reset();
+    row.dataset.swiped = '1'; setTimeout(() => delete row.dataset.swiped, 400);
+    if (Math.abs(d) > 60) { if (!ui.swOk) { ui.swOk = 1; saveUI(); } d > 0 ? onRight() : onLeft(); }
+  };
+  row.addEventListener('pointerup', end); row.addEventListener('pointercancel', reset);
+}
 function bindLongPress(el, fn) {
   let t = null, sx = 0, sy = 0, fired = false;
   const cancel = () => { clearTimeout(t); t = null; el.classList.remove('pressing'); };
   el.addEventListener('pointerdown', ev => {
-    if (ev.target.closest('input, .tdel')) return;
+    if (ev.target.closest('input, .tdel, .more')) return;
     fired = false; sx = ev.clientX; sy = ev.clientY; el.classList.add('pressing');
     t = setTimeout(() => { fired = true; el.classList.remove('pressing'); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} fn(); }, 480);
   });
@@ -2960,11 +3087,11 @@ function tourSteps() {
     { title:'Repeating plans', text:'Changes to a repeating plan apply to <b>this day only</b> unless you choose more. When deleting, you choose exactly which days: one day, specific dates, a weekday every week or every other week, and more. You always see what will happen before anything is deleted.' },
     { title:'Other… (type it)', text:'Lists of choices also have <b>Other…</b>: type what you want, like <i>"every other Monday in January"</i> or <i>"every day except Friday"</i>. The app shows what it understood before doing anything.' },
     { sel:['#remBtn'], title:'Reminders', text:'Set reminders for places and for each prayer, at adhan time and before the next prayer. Turn on notifications here too.' },
-    { sel:['#setBtn'], title:'Settings', text:'Rename and recolour places, change the text size, choose which day the week starts on and the hours the Week view shows, manage templates, back up your calendar, or reset it to start over.' },
-    { sel:['#undoBtn'], title:'Undo and redo', text:'Changed or deleted something by mistake? Tap ↶ to undo it, and ↷ to bring it back.' },
+    { sel:['#moreBtn'], title:'More: settings, sharing, help', text:'Tap <b>More</b> for Redo, sharing and exporting, Help and Settings. In Settings you can rename and recolour places, change the text size, choose which day the week starts on and the hours the Week view shows, manage templates, back up your calendar, or reset it to start over.' },
+    { sel:['#undoBtn'], title:'Undo and redo', text:'Changed or deleted something by mistake? Tap <b>Undo</b> at the bottom. To bring it back again, use <b>Redo</b> in More.' },
   ];
   if (supaOn()) st.push({ sel:['#sync'], title:'Sync your devices', text:'Sign in here to keep the same calendar on your phone, tablet and other devices, automatically.' });
-  st.push({ sel:['#helpBtn'], title:'Need help?', text:'Tap here for answers to common questions, to ask Claude anything, or to see this tour again.' });
+  st.push({ sel:['#moreBtn'], title:'Need help?', text:'Tap <b>More</b> then <b>Help & tour</b> for answers to common questions, to ask Claude anything, or to see this tour again.' });
   return st;
 }
 function maybeStartTour() { let done = null; try { done = localStorage.getItem(TOUR_KEY); } catch (e) {} if (!done) setTimeout(() => startTour(false), 400); }
