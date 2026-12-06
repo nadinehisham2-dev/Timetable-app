@@ -196,8 +196,11 @@
   .entry .top small { font-weight:400; color:var(--muted); font-size:12px; }
   .entry .edit { color:var(--accent); font-weight:500; font-size:14px; }
   .chk { display:flex; align-items:flex-start; gap:8px; padding:5px 0; cursor:pointer; font-size:15px; }
-  .chk .tdel { margin-left:auto; flex:none; background:none; border:none; color:var(--muted); font-size:15px; line-height:1; padding:2px 4px 2px 10px; cursor:pointer; opacity:.6; }
-  .chk .tdel:active { color:#ff3b30; opacity:1; }
+  .entry .chk { background:var(--sheet); border-radius:9px; padding:6px 6px 6px 9px; margin:5px 0; align-items:center; }
+  .chk .tdel { margin-left:auto; flex:none; display:flex; align-items:center; gap:3px; background:none; border:none; border-left:1px solid var(--line);
+    color:var(--muted); font:inherit; font-size:12px; line-height:1; padding:2px 2px 2px 9px; cursor:pointer; }
+  .chk .tdel svg { width:15px; height:15px; }
+  .chk .tdel:active { color:#ff3b30; }
   .chk input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--accent); }
   .entry .note { margin-top:4px; color:var(--muted); font-size:14px; white-space:pre-wrap; }
   .meta { font-size:12px; color:var(--muted); margin-top:4px; }
@@ -1304,7 +1307,7 @@ function openDay(date) {
       <div class="top"><span><span style="color:${txt(p.color)}">${esc(p.name)}</span>
         <span class="tm" style="color:${txt(p.color)}">${fmtRange(e.start, e.end)}</span>
         </span></div>
-      ${e.tasks.map((t, i) => t ? `<div class="chk"><input type="checkbox" data-e="${e.id}" data-i="${i}" ${done.has(i) ? 'checked' : ''}><span class="${done.has(i) ? 'done' : ''}">${taskT(e, i) ? `<b class="tm ttm2">${fmtTime(taskT(e, i))}</b> ` : ''}${esc(t)}</span><button class="tdel" data-te="${e.id}" data-ti="${i}" aria-label="Delete this task">✕</button></div>` : '').join('')}
+      ${e.tasks.map((t, i) => t ? `<div class="chk"><input type="checkbox" data-e="${e.id}" data-i="${i}" ${done.has(i) ? 'checked' : ''}><span class="${done.has(i) ? 'done' : ''}">${taskT(e, i) ? `<b class="tm ttm2">${fmtTime(taskT(e, i))}</b> ` : ''}${esc(t)}</span><button class="tdel" data-te="${e.id}" data-ti="${i}" aria-label="Delete this task" title="Delete this task only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>` : '').join('')}
       ${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}
       ${e.remind != null ? `<div class="meta">🔔 ${remindLabel(e.remind)}</div>` : ''}
     </div>`;
@@ -1355,17 +1358,22 @@ function dropTaskIndex(e, i) {   // remove task i and shift the ticked / removed
 }
 function deleteTask(date, e, i) {
   if (!e || !e.tasks[i]) return;
-  const name = `"${e.tasks[i]}"`, back = () => openDay(date);
-  if (!e.repeat) return withUndo(`Deleted ${name}`, () => dropTaskIndex(e, i), back);
-  ask('Delete task', `Delete <b>${esc(e.tasks[i])}</b> from <b>${esc(place(e.placeId).name)}</b>?<div class="meta" style="margin-top:6px">${esc(place(e.placeId).name)} repeats (${esc(repeatText(e.repeat))}).</div>`, [
-    { label:'Only on this day', cls:'danger', fn:() => withUndo(`Deleted ${name} on ${shortDate(date)}`, () => {
+  const name = `"${e.tasks[i]}"`, back = () => openDay(date), pn = esc(place(e.placeId).name);
+  const msg = `Are you sure you want to delete the task <b>“${esc(e.tasks[i])}”</b> from <b>${pn}</b> on ${shortDate(date)}?
+    <div class="meta" style="margin-top:6px">Only this task is deleted. ${pn} and its other tasks stay.${e.repeat ? ` ${pn} repeats (${esc(repeatText(e.repeat))}), so choose which days.` : ''}</div>`;
+  if (!e.repeat) return ask('Delete task?', msg, [
+    { label:'Delete task', cls:'danger', fn:() => withUndo(`Deleted ${name}`, () => dropTaskIndex(e, i), back) },
+    { label:'Cancel', fn:back },
+  ], back);
+  ask('Delete task?', msg, [
+    { label:'Delete task only on this day', cls:'danger', fn:() => withUndo(`Deleted ${name} on ${shortDate(date)}`, () => {
       const one = { ...clone(e), id:uid(), date, repeat:null, skip:[], extra:[],
         done: e.done[date] ? { [date]: e.done[date] } : {}, drop: e.drop[date] ? { [date]: e.drop[date] } : {} };
       e.extra = e.extra.filter(d => d !== date);
       if (occurs(e, date)) e.skip.push(date);
       dropTaskIndex(one, i); db.entries.push(one);
     }, back) },
-    { label:'On every day it repeats', cls:'danger', fn:() => withUndo(`Deleted ${name} from every ${place(e.placeId).name}`, () => dropTaskIndex(e, i), back) },
+    { label:`Delete task from every ${pn} day`, cls:'danger', fn:() => withUndo(`Deleted ${name} from every ${place(e.placeId).name}`, () => dropTaskIndex(e, i), back) },
     { label:'Cancel', fn:back },
   ], back);
 }
@@ -2948,7 +2956,7 @@ function tourSteps() {
     { sel:['.seg'], title:'Month or week', text:'Switch between the whole month and a week with hours. <b>Swipe left or right</b> on the calendar to go to the next or previous month or week.' },
     { sel:['#pickDay'], title:'Jump to a day', text:'Open today, tomorrow, after tomorrow or any date. <b>Today</b> at the top brings you back to the current date.' },
     { sel:['#qaBtn'], title:'Quick add', text:'Type your plans in your own words, even a whole paragraph, like <i>"Sunday Mounir: call Mrs Hoda. Monday uni 8-4 and gym 9pm"</i>. Each part goes to its own day and place, and tasks join a place that\'s already on that day.' },
-    { title:'Inside a day', text:'<b>Tap a place</b> to edit it. <b>Tick the small box</b> next to a task when it\'s done. Tap the <b>✕</b> beside a task to delete just that task. <b>Press and hold</b> a place for notes, reminder, repeat, copy, move or delete. At the bottom, <b>Quick add</b> puts one of your usual places and times on that day.' },
+    { title:'Inside a day', text:'<b>Tap a place</b> to edit it. <b>Tick the small box</b> next to a task when it\'s done. Tap the <b>bin</b> at the end of a task to delete just that task (it asks first). <b>Press and hold</b> a place for notes, reminder, repeat, copy, move or delete. At the bottom, <b>Quick add</b> puts one of your usual places and times on that day.' },
     { title:'Repeating plans', text:'Changes to a repeating plan apply to <b>this day only</b> unless you choose more. When deleting, you choose exactly which days: one day, specific dates, a weekday every week or every other week, and more. You always see what will happen before anything is deleted.' },
     { title:'Other… (type it)', text:'Lists of choices also have <b>Other…</b>: type what you want, like <i>"every other Monday in January"</i> or <i>"every day except Friday"</i>. The app shows what it understood before doing anything.' },
     { sel:['#remBtn'], title:'Reminders', text:'Set reminders for places and for each prayer, at adhan time and before the next prayer. Turn on notifications here too.' },
