@@ -249,6 +249,8 @@
   .place-row input[type=color] { width:42px; height:36px; padding:2px; flex:none; }
   .box { background:var(--soft); border-radius:12px; padding:12px; margin-top:10px; font-size:15px; line-height:1.45; }
   .warn { color:var(--accent); font-weight:600; }
+  .qaItem { padding:10px 12px; } .qaItem.off { opacity:.5; } .qaSrc { font-size:12px; color:var(--muted); margin-bottom:6px; font-style:italic; }
+  .qaRow { display:flex; gap:6px; margin-bottom:6px; } .qaRow select { flex:1.3; padding:7px 8px; } .qaRow input { flex:1; padding:7px 8px; min-width:0; } .qaRow .mini { flex:none; }
   .prow { display:grid; grid-template-columns:72px 1fr; align-items:start; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
   .prl2 { font-size:12px; color:var(--muted); margin:2px 0 4px; } .prl2 span { opacity:.8; }
   .prow > div > select + div + .prl2, .prow .row + .prl2 { margin-top:8px; }
@@ -999,9 +1001,10 @@ const MON_N = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, o
 const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function to24(h, m, suf) { h = +h; m = +(m || 0); if (suf) { suf = suf[0].toLowerCase(); h = h % 12 + (suf === 'p' ? 12 : 0); } return h * 60 + m; }
 function guessHour(h, m) { h = +h; if (h > 12 || h === 0) return h * 60 + +(m || 0); return to24(h, m, h === 12 || h <= 6 ? 'p' : 'a'); }
-function parseQuick(text, base) {
+const QA_STOP = new Set(['the','then','this','that','there','them','they','with','also','and','buy','call','take','bring','send','make','have','need','want','check','before','after','when','what','from','into','some','more','next','every','each','today','tonight','tomorrow']);
+function parseQuick(text, base, smart) {   // smart: a sentence from a paragraph (no guessing a new place from any first word)
   let s = ' ' + text + ' ';
-  const o = { date: base, placeId: null, newPlace: '', start: '', end: '', tasks: [], repeat: null, remind: undefined };
+  const o = { date: base, dated: false, placeId: null, newPlace: '', start: '', end: '', tasks: [], repeat: null, remind: undefined };
   const take = (re, fn) => { const m = s.match(re); if (m) { s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); fn(m); } return m; };
   const hm = v => `${pad(Math.floor(v / 60) % 24)}:${pad(v % 60)}`;
   take(/\bremind(?:\s*me)?\s*(\d+)\s*(min(?:ute)?s?|m|h(?:ou)?rs?|h|hours?|d(?:ays?)?|w(?:ee)?ks?|w)\b(?:\s*before)?/i,
@@ -1024,19 +1027,20 @@ function parseQuick(text, base) {
     if (days.length) o.repeat = { freq:'weekly', days, until:'' };
   });
   let weekly = !!take(/\bweekly\b/i, () => {});
-  take(/\b(today|tonight)\b/i, () => { o.date = todayIso(); });
-  take(/\b(tomorrow|tmrw|tmr)\b/i, () => { o.date = addDays(todayIso(), 1); });
+  take(/\b(?:on\s+)?(?:the\s+day\s+)?after\s+tomorrow\b/i, () => { o.date = addDays(todayIso(), 2); o.dated = true; });
+  take(/\b(today|tonight)\b/i, () => { o.date = todayIso(); o.dated = true; });
+  take(/\b(tomorrow|tmrw|tmr)\b/i, () => { o.date = addDays(todayIso(), 1); o.dated = true; });
   take(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/, m => {
     const y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : parse(todayIso()).getFullYear();
-    o.date = isoOf(new Date(y, +m[2] - 1, +m[1]));
+    o.date = isoOf(new Date(y, +m[2] - 1, +m[1])); o.dated = true;
   });
   const monTxt = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
-  take(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${monTxt}\\b`, 'i'), m => { const t = parse(todayIso()); let d = new Date(t.getFullYear(), MON_N[m[2].toLowerCase()], +m[1]); if (isoOf(d) < addDays(todayIso(), -60)) d.setFullYear(d.getFullYear() + 1); o.date = isoOf(d); });
-  take(new RegExp(`\\b${monTxt}\\s+(\\d{1,2})\\b`, 'i'), m => { const t = parse(todayIso()); let d = new Date(t.getFullYear(), MON_N[m[1].toLowerCase()], +m[2]); if (isoOf(d) < addDays(todayIso(), -60)) d.setFullYear(d.getFullYear() + 1); o.date = isoOf(d); });
+  take(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${monTxt}\\b`, 'i'), m => { const t = parse(todayIso()); let d = new Date(t.getFullYear(), MON_N[m[2].toLowerCase()], +m[1]); if (isoOf(d) < addDays(todayIso(), -60)) d.setFullYear(d.getFullYear() + 1); o.date = isoOf(d); o.dated = true; });
+  take(new RegExp(`\\b${monTxt}\\s+(\\d{1,2})\\b`, 'i'), m => { const t = parse(todayIso()); let d = new Date(t.getFullYear(), MON_N[m[1].toLowerCase()], +m[2]); if (isoOf(d) < addDays(todayIso(), -60)) d.setFullYear(d.getFullYear() + 1); o.date = isoOf(d); o.dated = true; });
   take(/\b(?:on\s+)?(next\s+)?(sat|sun|mon|tue|wed|thu|fri)[a-z]*\b/i, m => {
     const want = DOW_N[m[2].toLowerCase()]; let d = todayIso(); while (parse(d).getDay() !== want) d = addDays(d, 1);
     if (m[1]) { const t = parse(todayIso()); t.setDate(t.getDate() - colOf(t.getDay())); const nextWk = addDays(isoOf(t), 7); while (d < nextWk) d = addDays(d, 7); }
-    o.date = d;
+    o.date = d; o.dated = true;
   });
   const T = '(\\d{1,2})(?:[:.](\\d{2}))?\\s*(am|pm|a\\.?m\\.?|p\\.?m\\.?)?';
   const rng = take(new RegExp(`(?:\\bfrom\\s+)?\\b${T}\\s*(?:-|–|to|till|until)\\s*${T}(?![\\d/])`, 'i'), m => {
@@ -1051,57 +1055,201 @@ function parseQuick(text, base) {
     else if (m[4]) o.start = hm(to24(m[4], m[5], m[6]));
     else o.start = hm(+m[7] > 12 ? to24(m[7], m[8]) : guessHour(m[7], m[8]));
   });
+  if (o.date !== base || o.repeat) o.dated = true;
   if (weekly && !o.repeat) o.repeat = { freq:'weekly', days:[parse(o.date).getDay()], until:'' };
   const byLen = [...db.places].sort((a, b) => b.name.length - a.name.length);
-  for (const p of byLen) { if (take(new RegExp(`(^|[\\s,])${reEsc(p.name)}(?=[\\s,]|$)`, 'i'), () => {})) { o.placeId = p.id; break; } }
-  s = s.replace(/\b(at|on|from|in)\b/gi, ' ').replace(/\s+/g, ' ').trim().replace(/^[,;\-–\s]+|[,;\-–\s]+$/g, '');
-  if (!o.placeId && s) { const w = s.match(/^[^\s,;]+/)[0]; o.newPlace = w; s = s.slice(w.length).trim().replace(/^[,;\-–\s]+/, ''); }
-  o.tasks = s ? s.split(/\s*(?:,|;|\s-\s|\+)\s*/).map(x => x.replace(/^-+|-+$/g, '').trim()).filter(Boolean) : [];
+  for (const p of byLen) { if (take(new RegExp(`(^|[\\s,])${reEsc(p.name)}(?=[\\s,.:!?]|$)`, 'i'), () => {})) { o.placeId = p.id; break; } }
+  if (smart) {
+    // "before I go to the clinic", "university" for Uni, "gym's" for Gym
+    const lead = '(?:\\b(?:before|after|when|once)\\s+(?:i\\s+)?(?:go(?:ing)?|leave|leaving|head(?:ing)?|get(?:ting)?|arrive|reach)?\\s*(?:to|for|at)?\\s*|\\b(?:at|to|in|for)\\s+)?(?:the\\s+|my\\s+)?';
+    if (!o.placeId) for (const w of s.match(/[\p{L}']+/gu) || []) {
+      const lw = w.toLowerCase().replace(/'s$/, ''), p = byLen.find(p => { const n = p.name.toLowerCase().trim(); return n.length >= 3 && !QA_STOP.has(lw) && ((lw.startsWith(n) && lw.length - n.length <= 7) || (lw.length >= 4 && n.startsWith(lw))); });
+      if (p) { take(new RegExp(lead + '\\b' + reEsc(w) + '\\b', 'iu')); o.placeId = p.id; break; }
+    }
+    s = s.replace(/^\s*(?:and\s+|also\s+|then\s+|plus\s+)?(?:please\s+)?(?:(?:remind\s+me\s+(?:to\s+)?|don'?t\s+(?:let\s+me\s+)?forget\s+(?:to\s+)?|remember\s+(?:to\s+)?|i\s+(?:have|need|want|should|must|will|'ll|am|'m)\s+(?:got\s+)?(?:to\s+)?|i'?ve\s+got\s+(?:to\s+)?|(?:need|have|got)\s+to\s+|gotta\s+)?)/i, ' ')
+         .replace(/\b(?:before|after|when)\s+(?:i\s+)?(?:go|leave|get\s+there|arrive)\b/gi, ' ').replace(/\b(?:too|as\s+well|there)\s*$/i, ' ');
+  }
+  if (smart) { for (let i = 0; i < 3; i++) s = s.replace(/^[\s,;:\-–]*(?:at|on|from|in|to|for)\b|\b(?:at|on|from|in|to|for|by|before|the|and)[\s,;:.!?\-–]*$/gi, ' '); }
+  else s = s.replace(/\b(at|on|from|in)\b/gi, ' ');
+  s = s.replace(/\s+/g, ' ').trim().replace(/^[,;\-–\s]+|[,;\-–\s]+$/g, '');
+  // A word that isn't one of your places becomes a new place, e.g. "Dentist sat 5pm". In a paragraph only when it looks like a plan
+  // (a from–to time, or a time and just one word), so "buy gloves at 3" stays a task.
+  if (!o.placeId && s && (!smart || (o.start && o.end) || (o.start && !/\s/.test(s.replace(/[,;.:!?]+$/, ''))))) { const w = s.match(/^[^\s,;]+/)[0]; o.newPlace = w; s = s.slice(w.length).trim().replace(/^[,;\-–\s]+/, ''); }
+  s = s.replace(/[.!?:]+$/, '').trim();
+  o.tasks = s ? s.split(/\s*(?:,|;|\s-\s|\+)\s*/).map(x => x.replace(/^[-:–\s]+|[-:–\s]+$/g, '').trim()).filter(Boolean) : [];
   if (o.remind === undefined) o.remind = o.placeId ? place(o.placeId).remind : null;
   return o;
 }
+// A paragraph → separate plans. Splits on sentences and new lines, on "then / also / after that",
+// and on "and" when a new day or one of your places starts ("Mon uni 8-4 and gym 9pm").
+function splitPlan(text) {
+  let t = String(text || '').replace(/\b([ap])\.\s?m\.?/gi, '$1m').replace(/\r/g, '');
+  t = t.replace(/(\S+)([.!?]+)(\s+|$)/g, (all, w, p, sp) => /^(dr|mr|mrs|ms|prof|st|vs|e\.g|i\.e)$/i.test(w) ? all : `${w}${p}\n`);
+  const names = db.places.map(p => reEsc(p.name.trim())).filter(Boolean).sort((a, b) => b.length - a.length);
+  const DAYW = '(?:today|tonight|tomorrow|tmrw|tmr|after\\s+tomorrow|next\\s+\\w+|(?:on\\s+)?(?:sat|sun|mon|tue|wed|thu|fri)[a-z]*|\\d{1,2}\\/\\d{1,2})';
+  const startRe = new RegExp(`\\s*(?:,\\s*(?:and\\s+)?|\\band\\s+|&\\s*)(?=(?:then\\s+)?(?:${DAYW}${names.length ? '|(?:at\\s+|to\\s+)?(?:the\\s+)?(?:' + names.join('|') + ')' : ''})\\b)`, 'gi');
+  const out = [];
+  t.split(/\n+|;\s*/).forEach(sent => {
+    sent.split(/\s*,?\s*\b(?:and\s+then|then|after\s+that|afterwards|later)\b\s*/i).forEach(part => {
+      let last = 0, m;
+      startRe.lastIndex = 0;
+      while ((m = startRe.exec(part))) {
+        const before = part.slice(0, m.index);
+        // keep day lists together: "every Mon and Thu", "1st & 3rd Sun", "Mon, Wed"
+        if (/(?:sat|sun|mon|tue|wed|thu|fri)[a-z]*\s*$|\b(?:every|each|1st|2nd|3rd|4th|first|second|third|fourth|last)\s*$/i.test(before) && new RegExp(`^${DAYW}`, 'i').test(part.slice(m.index + m[0].length))) continue;
+        if (m.index > last) out.push(part.slice(last, m.index));
+        last = m.index + m[0].length;
+      }
+      out.push(part.slice(last));
+    });
+  });
+  return out.map(x => x.replace(/^[\s,.\-–:]+|[\s,\-–]+$/g, '')).filter(x => /[\p{L}\d]/u.test(x));
+}
+
+// Understand a whole paragraph: one plan per piece, carrying the day (and the place, for a follow-up
+// sentence like "Also buy gloves") over from the piece before it.
+function parsePlan(text, base) {
+  const out = [];
+  let prev = null;
+  splitPlan(text).forEach(raw => {
+    const o = parseQuick(raw, base, true);
+    o.raw = raw;
+    if (!o.dated && prev) o.date = prev.date;
+    if (!o.placeId && !o.newPlace && prev && !o.dated && !o.start && !o.repeat && prev.placeId) { o.placeId = prev.placeId; o.carried = true; }
+    if (!o.placeId && !o.newPlace) o.placeId = '__todo';
+    if (o.remind === undefined || (o.remind === null && o.placeId && o.placeId[0] !== '_')) o.remind = o.placeId && o.placeId[0] !== '_' ? place(o.placeId).remind : null;
+    if (!o.tasks.length && !o.start && !o.repeat && o.placeId === '__todo') return;   // nothing to add
+    out.push(o); prev = o;
+  });
+  return out;
+}
+
+function firstDay(o) {   // a repeating plan starts on its first real day
+  let date = o.date; if (!o.repeat) return date;
+  const probe = { repeat:{ ...o.repeat, anchor:date }, date, skip:[], extra:[] };
+  for (let i = 0; i < 62 && !occurs(probe, date); i++) { date = addDays(date, 1); probe.date = date; probe.repeat.anchor = date; }
+  return date;
+}
+const todoPlace = () => db.places.find(p => /^(to[\s-]?do|reminders?|tasks?)$/i.test(p.name.trim()));
+// The plan already on that day for that place, which new tasks should join (instead of adding the place twice)
+function quickTarget(o) {
+  if (o.repeat) return null;
+  const pid = o.placeId === '__todo' ? (todoPlace() || {}).id : o.placeId;
+  if (!pid || pid.startsWith('__new')) return null;
+  const list = entriesFor(o.date, true).filter(e => e.placeId === pid);
+  if (!list.length) return null;
+  if (o.start && o.end) return list.find(e => e.start === o.start && e.end === o.end) || list.find(e => !e.start) || null;
+  if (o.start) return list.find(e => e.start && toMin(e.start) <= toMin(o.start) && toMin(o.start) < (toMin(e.end) > toMin(e.start) ? toMin(e.end) : toMin(e.start) + 60)) || list[0];
+  return list[0];
+}
+
 function openQuick(base) {
   showSheet('Quick add', `
-    <input type="text" id="qaText" placeholder="e.g. Clinic tomorrow 9-2 check-ups, reports" autocomplete="off" enterkeyhint="done">
-    <div class="meta" style="margin-top:6px">Write place, day, time and tasks in any order. Separate tasks with commas.<br>
-      Examples: <i>Clinic sat 2-7pm check-ups</i> · <i>Gym every tue 9pm</i> · <i>Uni every other sun 10am</i> · <i>Clinic 1st & 3rd sun 9-2</i> · <i>Uni 12/12 10am remind 1h</i></div>
-    <div class="box" id="qaPrev" style="display:none"></div>
+    <textarea id="qaText" style="min-height:96px" placeholder="Write your plans in your own words, e.g.&#10;Sunday Mounir: call Mrs Hoda, order gloves. Monday uni 8-4 and gym at 9pm. Tomorrow buy a charger" autocomplete="off"></textarea>
+    <div class="meta" style="margin-top:6px">Write as much as you like. Each sentence (or "and then…") becomes its own plan, and tasks go to the place and day you mention.
+      If that place is already on that day, the tasks are added to it. Separate tasks with commas.<br>
+      Examples: <i>Clinic sat 2-7pm check-ups</i> · <i>Gym every tue 9pm</i> · <i>Uni every other sun 10am</i> · <i>Take my laptop wed before uni</i> · <i>Uni 12/12 10am remind 1h</i></div>
+    <div id="qaPrev"></div>
     <div style="height:12px"></div>
     <div class="two"><button class="secondary" id="qaEdit" style="margin-top:0" disabled>Edit details</button><button class="primary" id="qaAdd" disabled>Add</button></div>`,
     sheetMode === 'day' ? () => openDay(base) : null, 'other');
   const inp = document.getElementById('qaText'), prev = document.getElementById('qaPrev'), add = document.getElementById('qaAdd'), ed = document.getElementById('qaEdit');
-  let cur = null;
+  let items = [];
+  const fix = {};   // your changes in the preview (place / day / removed), kept per sentence
+  const placeOpts = o => {
+    const cur = o.placeId === '__new' ? '__new' : o.placeId;
+    let h = db.places.map(p => `<option value="${esc(p.id)}" ${p.id === cur ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+    if (!todoPlace()) h += `<option value="__todo" ${cur === '__todo' ? 'selected' : ''}>To do</option>`;
+    if (o.newPlace) h += `<option value="__new" ${cur === '__new' ? 'selected' : ''}>New place: ${esc(o.newPlace)}</option>`;
+    return h;
+  };
   const upd = () => {
     const v = inp.value.trim();
-    cur = v ? parseQuick(v, base) : null;
-    add.disabled = ed.disabled = !cur || (!cur.placeId && !cur.newPlace);
-    if (!cur) { prev.style.display = 'none'; return; }
-    const p = cur.placeId ? place(cur.placeId) : null;
-    prev.style.display = '';
-    prev.innerHTML = `<b style="color:${p ? txt(p.color) : 'inherit'}">${p ? esc(p.name) : cur.newPlace ? esc(cur.newPlace) + ' <small class="meta">(new place)</small>' : '<span class="warn">Which place?</span>'}</b>
-      <span class="tm">${fmtRange(cur.start, cur.end) || 'no time'}</span><br>📅 ${longDate(cur.date)}
-      ${cur.repeat ? `<br>↻ ${repeatText(cur.repeat)}` : ''}${cur.remind != null ? `<br>🔔 ${remindLabel(cur.remind)}` : ''}
-      ${cur.tasks.length ? '<br>' + cur.tasks.map(t => '– ' + esc(t)).join('<br>') : ''}`;
+    items = v ? parsePlan(v, base) : [];
+    items.forEach(o => {
+      if (!o.placeId) o.placeId = '__new';
+      if (o.placeId === '__todo' && todoPlace()) o.placeId = todoPlace().id;
+      const f = fix[o.raw]; if (f) { if (f.placeId) o.placeId = f.placeId; if (f.date) o.date = f.date; o.off = !!f.off; }
+      o.date = firstDay(o);
+      o.target = quickTarget(o);
+      o.nothing = o.target && !o.tasks.length && (!o.start || o.target.start);
+    });
+    // a sentence about a place that an earlier sentence is adding to the same day joins that one
+    items.forEach((o, i) => { if (!o.target && !o.repeat && !o.off && !(o.start && o.end)) o.joins = items.slice(0, i).find(x => !x.off && !x.target && !x.repeat && x.placeId === o.placeId && x.date === o.date); });
+    const live = items.filter(o => !o.off && !o.nothing);
+    add.disabled = !live.length; ed.disabled = live.length !== 1 || !!live[0].target;
+    add.textContent = live.length > 1 ? `Add all ${live.length}` : 'Add';
+    prev.innerHTML = items.map((o, i) => {
+      const p = o.placeId[0] === '_' ? null : place(o.placeId), col = p ? p.color : o.placeId === '__new' ? '#888' : '#7048e8';
+      const where = o.nothing ? `✓ Already on this day: <b>${esc(place(o.target.placeId).name)}</b> ${fmtRange(o.target.start, o.target.end)}`
+        : o.target ? `➕ Adds to <b>${esc(place(o.target.placeId).name)}</b> ${fmtRange(o.target.start, o.target.end) || ''}${o.target.repeat ? ' (this day only)' : ''}`
+        : o.joins ? `➕ Adds to the new <b>${esc(o.joins.placeId === '__new' ? o.joins.newPlace : o.joins.placeId === '__todo' ? 'To do' : place(o.joins.placeId).name)}</b> above`
+        : `✨ New${o.carried ? ' · same place as the sentence before' : ''}`;
+      return `<div class="box qaItem${o.off || o.nothing ? ' off' : ''}" data-i="${i}" style="border-left:5px solid ${col}">
+        <div class="qaSrc">“${esc(o.raw)}”</div>
+        <div class="qaRow"><select data-k="place">${placeOpts(o)}</select><input type="date" data-k="date" value="${o.date}"><button class="mini x" data-k="off" aria-label="${o.off ? 'Keep' : 'Leave out'}">${o.off ? '↺' : '✕'}</button></div>
+        <div>${(fmtRange(o.start, o.end) || (o.target || o.joins ? '' : 'no time')) ? `<span class="tm">${fmtRange(o.start, o.end) || 'no time'}</span> · ` : ''}${longDate(o.date)}
+        ${o.repeat ? `<br>↻ ${repeatText(o.repeat)}` : ''}${o.remind != null && !o.target ? `<br>🔔 ${remindLabel(o.remind)}` : ''}
+        ${o.tasks.length ? '<br>' + o.tasks.map(t => '– ' + esc(t)).join('<br>') : ''}</div>
+        <div class="meta" style="margin-top:4px">${o.off ? 'Left out' : where}</div></div>`;
+    }).join('');
   };
   inp.oninput = upd;
-  const build = () => {
-    let pid = cur.placeId;
-    if (!pid) { const cols = ['#e0533d','#f29d38','#2a9d8f','#e76fa3','#5a6acf','#8a5a2b','#3aa0d8']; const p = { id:uid(), name:cur.newPlace, color:cols[db.places.length % cols.length], remind:null }; db.places.push(p); pid = p.id; }
-    let date = cur.date;
-    if (cur.repeat) {   // start the series on its first real day
-      const probe = { repeat:{ ...cur.repeat, anchor:date }, date, skip:[], extra:[] };
-      for (let i = 0; i < 62 && !occurs(probe, date); i++) { date = addDays(date, 1); probe.date = date; probe.repeat.anchor = date; }
-      cur.date = date;
+  prev.addEventListener('change', ev => {
+    const el = ev.target, card = el.closest('.qaItem'); if (!card) return;
+    const o = items[+card.dataset.i], f = fix[o.raw] = fix[o.raw] || {};
+    if (el.dataset.k === 'place') f.placeId = el.value;
+    if (el.dataset.k === 'date' && el.value) f.date = el.value;
+    upd();
+  });
+  prev.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-k="off"]'); if (!b) return;
+    const o = items[+b.closest('.qaItem').dataset.i], f = fix[o.raw] = fix[o.raw] || {};
+    f.off = !f.off; upd();
+  });
+  const placeFor = o => {
+    if (o.placeId === '__new' || o.placeId === '__todo') {
+      const name = o.placeId === '__new' ? o.newPlace : 'To do';
+      let p = db.places.find(x => x.name.trim().toLowerCase() === name.toLowerCase());
+      if (!p) { const cols = ['#e0533d','#f29d38','#2a9d8f','#e76fa3','#5a6acf','#8a5a2b','#3aa0d8']; p = { id:uid(), name, color: o.placeId === '__todo' ? '#7048e8' : cols[db.places.length % cols.length], remind:null }; db.places.push(p); }
+      return p.id;
     }
-    return { id:uid(), date:cur.date, placeId:pid, start:cur.start, end:cur.end, tasks:cur.tasks, note:'', remind:cur.remind, repeat:cur.repeat ? { ...cur.repeat, anchor:cur.date } : null, skip:[], extra:[], done:{}, drop:{} };
+    return o.placeId;
+  };
+  // Put one understood plan into the timetable; returns the item it went into
+  const apply = o => {
+    const pid = placeFor(o);
+    let tgt = quickTarget({ ...o, placeId: pid });
+    if (tgt) {
+      if (tgt.repeat) {   // only that one day of a repeating plan changes
+        const one = { ...clone(tgt), id:uid(), date:o.date, repeat:null, skip:[], extra:[],
+          done: tgt.done[o.date] ? { [o.date]: tgt.done[o.date] } : {}, drop: tgt.drop[o.date] ? { [o.date]: tgt.drop[o.date] } : {} };
+        tgt.extra = tgt.extra.filter(d => d !== o.date);
+        if (occurs(tgt, o.date)) tgt.skip.push(o.date);
+        db.entries.push(one); tgt = one;
+      }
+      if (!tgt.start && o.start) { tgt.start = o.start; tgt.end = o.end; }
+      tgt.taskTimes = tgt.taskTimes || [];
+      o.tasks.forEach((t, i) => { tgt.taskTimes[tgt.tasks.length] = i === 0 && o.start && !o.end && tgt.start !== o.start ? o.start : ''; tgt.tasks.push(t); });
+      return tgt;
+    }
+    const date = firstDay(o);
+    const remind = o.remind != null ? o.remind : (place(pid).remind ?? null);
+    const item = { id:uid(), date, placeId:pid, start:o.start, end:o.end, tasks:o.tasks, taskTimes:o.tasks.map(() => ''), note:'', remind, repeat:o.repeat ? { ...o.repeat, anchor:date } : null, skip:[], extra:[], done:{}, drop:{} };
+    db.entries.push(item);
+    return item;
   };
   add.onclick = () => {
-    if (!cur) return;
-    const item = build(), clash = item.start ? findClashes(item.date, item, null) : [];
-    withUndo(`Added to ${shortDate(item.date)}${clash.length ? ' · ⚠️ overlaps ' + place(clash[0].placeId).name : ''}`, () => db.entries.push(item), () => openDay(item.date));
+    const live = items.filter(o => !o.off && !o.nothing); if (!live.length) return;
+    let done = [], clash = '';
+    const days = new Set(live.map(o => o.date));
+    withUndo('Quick add', () => {
+      done = live.map(o => { const e = apply(o); if (!clash && e.start && findClashes(e.date, e, e).length) clash = place(e.placeId).name; return e; });
+    }, () => days.size === 1 ? openDay(done[0].date) : closeSheet());
+    toast(live.length === 1 ? `${done[0].tasks.length && live[0].target ? 'Added to ' + place(done[0].placeId).name + ', ' : 'Added to '}${shortDate(done[0].date)}${clash ? ' · ⚠️ overlaps' : ''}`
+      : `Added ${live.length} things${days.size > 1 ? ` across ${days.size} days` : ''}${clash ? ' · ⚠️ ' + clash + ' overlaps' : ''}`, undo, 8000);
   };
-  ed.onclick = () => { if (!cur) return; const item = build(); db.entries.push(item); persist('added item'); render(); openEditor(item.date, item.id); };
-  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !add.disabled) add.click(); });
+  ed.onclick = () => { const o = items.find(x => !x.off && !x.nothing); if (!o) return; const item = apply(o); persist('added item'); render(); openEditor(item.date, item.id); };
   setTimeout(() => inp.focus(), 250);
 }
 
@@ -2771,7 +2919,7 @@ function tourSteps() {
     { sel:['#chips'], title:'Your places', text:'Each place has its own colour. Tap a place to show only that place in the calendar. While only some places are shown, an <b>orange bar</b> tells you, with a <b>Show all</b> button. Each device remembers its own choice. Tap <b>+</b> to add a new place.' },
     { sel:['.seg'], title:'Month or week', text:'Switch between the whole month and a week with hours. <b>Swipe left or right</b> on the calendar to go to the next or previous month or week.' },
     { sel:['#pickDay'], title:'Jump to a day', text:'Open today, tomorrow, after tomorrow or any date. <b>Today</b> at the top brings you back to the current date.' },
-    { sel:['#qaBtn'], title:'Quick add', text:'Type a plan in your own words, like <i>"Clinic tomorrow 9-2 check-ups"</i> or <i>"Gym every tue 9pm"</i>, and it fills everything in for you.' },
+    { sel:['#qaBtn'], title:'Quick add', text:'Type your plans in your own words, even a whole paragraph, like <i>"Sunday Mounir: call Mrs Hoda. Monday uni 8-4 and gym 9pm"</i>. Each part goes to its own day and place, and tasks join a place that\'s already on that day.' },
     { title:'Inside a day', text:'<b>Tap a place</b> to edit it. <b>Tick the small box</b> next to a task when it\'s done. <b>Press and hold</b> a place for notes, reminder, repeat, copy, move or delete. At the bottom, <b>Quick add</b> puts one of your usual places and times on that day.' },
     { title:'Repeating plans', text:'Changes to a repeating plan apply to <b>this day only</b> unless you choose more. When deleting, you choose exactly which days: one day, specific dates, a weekday every week or every other week, and more. You always see what will happen before anything is deleted.' },
     { title:'Other… (type it)', text:'Lists of choices also have <b>Other…</b>: type what you want, like <i>"every other Monday in January"</i> or <i>"every day except Friday"</i>. The app shows what it understood before doing anything.' },
