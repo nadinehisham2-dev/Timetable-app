@@ -400,14 +400,13 @@
   <div class="row1">
     <div class="title"><b id="mName"></b> <span id="yName"></span></div>
     <div style="display:flex;align-items:center;gap:2px">
-      <button class="btn-link" id="today">Today <span class="tdate" id="tDate"></span></button>
+      <button class="btn-link" id="today" aria-label="Go to today">Today</button> <button class="btn-link tdate" id="tDate" aria-label="Go to a day"></button>
     </div>
   </div>
   <div class="row2">
     <div class="seg"><button id="vMonth" class="on">Month</button><button id="vWeek">Week</button></div>
     <button class="icon-btn navarrow" id="prev" aria-label="Previous">‹</button>
     <button class="icon-btn navarrow" id="next" aria-label="Next">›</button>
-    <button class="tb pick" id="pickDay" aria-label="Go to a day">📅<span class="hide-s"> Go to</span></button>
     <button class="tb todo-btn" id="todoBadge" aria-label="To-do list">☑️<span class="tcount" id="todoCount"></span></button>
     <span class="spacer"></span><span class="info" id="sync">Saved on this device</span>
   </div>
@@ -516,7 +515,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 /* ================= Helpers ================= */
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 // Week columns follow the "Week starts on" setting (default Saturday). Fri & Sat are shaded as the weekend.
-const APP_VERSION = '2026.12.08-b';
+const APP_VERSION = '2026.12.08-c';
 const DOW_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], WEEKEND_DOW = [5, 6];
 let DAYS, COL2DOW, WEEKEND;
 const WS = () => (ui.weekStart ?? 6);
@@ -1011,7 +1010,8 @@ function shift(dir) {
 }
 document.getElementById('prev').onclick = () => shift(-1);
 document.getElementById('next').onclick = () => shift(1);
-document.getElementById('today').onclick = () => { cursor = new Date(); cursor.setHours(0, 0, 0, 0); delete ui.wkScroll; render(); };
+document.getElementById('today').onclick = () => { cursor = new Date(); cursor.setHours(0, 0, 0, 0); pickedIso = todayIso(); delete ui.wkScroll; render(); };
+document.getElementById('tDate').onclick = () => openDayPicker();
 document.getElementById('vMonth').onclick = () => { ui.mode = 'month'; saveUI(); render(); };
 document.getElementById('vWeek').onclick = () => { ui.mode = 'week'; saveUI(); render(); };
 function bindSwipe(el) {
@@ -1071,7 +1071,7 @@ function updateNextPrayer() {   // the "today" bar at the top
   if (np) html += `<button class="tb" data-today="1"><small>🕌</small> <b class="np">${np.name}</b> <span class="tm">${fmtTime(np.time)}</span></button>`;
   const bar = document.getElementById('todayBar'); bar.innerHTML = html;
   bar.querySelectorAll('[data-today]').forEach(b => b.onclick = () => { cursor = parse(t); render(); openDay(t); });
-  bar.querySelectorAll('[data-pick]').forEach(b => b.onclick = openDayPicker); document.getElementById('pickDay').onclick = openDayPicker;
+  bar.querySelectorAll('[data-pick]').forEach(b => b.onclick = openDayPicker); 
   renderTodaySum();
 }
 
@@ -3128,7 +3128,7 @@ function tourSteps() {
     { sel:['.cell.today', '.wk-head .today', '.cell[data-date]', '.wk-col'], title:'Tap a day to plan it', text:'Tap any day to see what you have and to add plans: a place, start and end time, tasks, notes, reminders and repeats.' },
     { sel:['#chips'], title:'Your places', text:'Each place has its own colour. Tap a place to show only that place in the calendar. While only some places are shown, an <b>orange bar</b> tells you, with a <b>Show all</b> button. Each device remembers its own choice. Tap <b>+</b> to add a new place.' },
     { sel:['.seg'], title:'Month or week', text:'Switch between the whole month and a week with hours. <b>Swipe left or right</b> on the calendar to go to the next or previous month or week.' },
-    { sel:['#pickDay'], title:'Jump to a day', text:'Open today, tomorrow, after tomorrow or any date. <b>Today</b> at the top brings you back to the current date.' },
+    { sel:['#tDate'], title:'Jump to a day', text:'Tap the <b>date</b> at the top (e.g. Tues 8) to open today, tomorrow, after tomorrow or any date. Tap the word <b>Today</b> to bring the calendar back to the current week or month.' },
     { sel:['#qaBtn'], title:'Quick add', text:'Type your plans in your own words, even a whole paragraph, like <i>"Sunday Mounir: call Mrs Hoda. Monday uni 8-4 and gym 9pm"</i>. Each part goes to its own day and place, and tasks join a place that\'s already on that day.' },
     { title:'Inside a day', text:'<b>Tap a place</b> to edit it. <b>Tick the small box</b> next to a task when it\'s done. Tap the <b>bin</b> at the end of a task to delete just that task (it asks first). <b>Press and hold</b> a place for notes, reminder, repeat, copy, move or delete. At the bottom, <b>Quick add</b> puts one of your usual places and times on that day. Tap <b>Done</b> after changing something and it asks <b>Save changes?</b>' },
     { title:'Repeating plans', text:'Changes to a repeating plan apply to <b>this day only</b> unless you choose more. When deleting, you choose exactly which days: one day, specific dates, a weekday every week or every other week, and more. You always see what will happen before anything is deleted.' },
