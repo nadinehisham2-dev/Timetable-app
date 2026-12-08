@@ -41,7 +41,15 @@
 
 <div class="note ai"><b>For AI assistants helping a user:</b> this page describes every feature of the Timetable app (<a href="https://nadinehisham2-dev.github.io/Timetable-app/">https://nadinehisham2-dev.github.io/Timetable-app/</a>) as it currently works. Please answer using the button names and steps written here. You cannot see the user's calendar; ask them what they see on screen if needed. If something seems broken, suggest the steps in <a href="#troubleshooting">Troubleshooting</a>.</div>
 
-<div class="note"><b>What's new (25 November 2026)</b>
+<div class="note"><b>What's new (8 December 2026)</b>
+<ul style="margin:6px 0 0">
+  <li><b>To-do list:</b> a general list for things not tied to a day, place or time. Open it from <b>More → To-do list</b> or the <b>☑︎ to-do</b> badge at the top (<a href="#tasks">Tasks</a>).</li>
+  <li><b>Swiping</b> left/right between months and weeks works again.</li>
+  <li><b>Done asks "Save changes?"</b> when you leave the add/edit screen after changing something.</li>
+  <li><b>Tasks sorted by time</b> inside each place: timed tasks earliest first, then tasks without a time.</li>
+  <li><b>Place time vs task time:</b> the place's time is a coloured pill with 🕘; a task's time is a small grey box before the task.</li>
+</ul></div>
+<div class="note"><b>Earlier (25 November 2026)</b>
 <ul style="margin:6px 0 0">
   <li><b>Time boxes:</b> start, end and task times show <b>00 : 00 AM PM</b>. Tap and type the numbers, then tap AM or PM (<a href="#add">Adding plans</a>).</li>
   <li><b>Week settings:</b> choose which day the week starts on, and the hours the Week view shows, even past midnight such as 3am to 2am (<a href="#settings">Settings</a>).</li>
@@ -191,7 +199,9 @@
 <h2 id="tasks">8. Tasks and unfinished tasks</h2>
 <ul>
   <li>Tick a task by tapping its <b>checkbox</b> in the day view (tapping the task's words opens editing instead). Ticked tasks are crossed out in Month and Week views.</li>
-  <li>Tasks can have their own time, shown before the task (e.g. "11am Dina diagnosis").</li>
+  <li>Tasks can have their own time, shown in a small grey box before the task (e.g. <i>[11am] Dina diagnosis</i>). The place's own time is different: a coloured pill with 🕘 next to the place name.</li>
+  <li>Inside each place, tasks are <b>shown in time order</b>: timed tasks earliest first, then the ones without a time in the order you wrote them. This applies to the day view, Month and Week views and sharing.</li>
+  <li><b>To-do list</b> (not tied to a day, place or time): open <b>More → To-do list</b>, or tap the <b>☑︎ to-do</b> badge at the top. Type in <b>Add a to-do…</b> and tap <b>Add</b> (or Enter). Tick items when done, <b>✕</b> deletes one, <b>Clear ticked items</b> removes all ticked ones. It syncs between your devices like the rest of the calendar.</li>
   <li><b>↺ unfinished</b> at the top lists tasks not ticked on earlier days (last 30 days). For each one: tick it, <b>→ Today</b> to move it to today, or <b>✕</b> to remove it from the list. Tasks from repeating plans are hidden there unless you turn on <b>Include tasks from repeating items</b>.</li>
 </ul>
 
@@ -326,6 +336,8 @@
   <li><b>A new feature or change doesn't appear:</b> fully close the app (swipe it away) and open it again; if needed, do it twice. Check ⚙️ → bottom → <b>App version</b> to see which version you have.</li>
   <li><b>A time box turns red:</b> the hour must be 1–12 and the minutes 00–59. Tap AM or PM to choose the half of the day.</li>
   <li><b>The Week view starts earlier or ends later than I set:</b> a plan that week is outside your chosen hours, so the view stretches to show it.</li>
+  <li><b>"Save changes?" appears when I tap Done:</b> you changed something in the add/edit screen. <b>Save</b> keeps it, <b>Don't save</b> throws the changes away, <b>Keep editing</b> goes back. It also appears if you tap outside the window or ‹ Back.</li>
+  <li><b>Swiping doesn't change the month/week:</b> swipe sideways clearly (not diagonally) across the calendar itself, or use ‹ ›. Make sure you have the latest version (⚙️ → bottom).</li>
   <li><b>"Yes, copy/move" stays faded:</b> tap a day in the small calendar first; the day you're copying from is greyed out.</li>
   <li><b>A plan I added from Quick add has no tasks:</b> that's intended; Quick add copies only the place and time. Tap the plan to add tasks.</li>
   <li><b>The page is blank or frozen:</b> fully close the app and reopen it. If it continues, use ? → Ask Claude and describe exactly what you see.</li>
@@ -339,7 +351,7 @@
   <li>Prayer times are calculated on the device; your location is not used.</li>
 </ul>
 
-<footer>Timetable user guide · last updated 25 November 2026 · <a href="./">Open the app</a></footer>
+<footer>Timetable user guide · last updated 8 December 2026 · <a href="./">Open the app</a></footer>
 </div>
 </body>
 </html>
