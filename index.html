@@ -278,6 +278,8 @@
   .mdlg-box { background:var(--sheet, var(--bg)); color:var(--text); border-radius:18px; padding:20px; width:100%; max-width:340px; box-shadow:0 10px 40px rgba(0,0,0,.3); }
   .mdlg-box b { font-size:18px; } .mdlg-box p { margin:6px 0 14px; color:var(--muted); }
   .mdlg-box button { width:100%; margin-top:8px; }
+  .todo-btn { position:relative; font-size:20px; padding:6px 12px; }
+  .todo-btn .tcount { position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--accent); color:#fff; font-size:11px; font-weight:700; line-height:18px; text-align:center; }
   .todo-add { display:flex; gap:8px; align-items:center; margin-bottom:6px; }
   .todo-add input { flex:1; }
   .ttm2 { display:inline-block; font-weight:600; font-size:.8em; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:0 5px; margin-right:2px; vertical-align:1px; }
@@ -406,7 +408,8 @@
     <button class="icon-btn navarrow" id="prev" aria-label="Previous">‹</button>
     <button class="icon-btn navarrow" id="next" aria-label="Next">›</button>
     <button class="tb pick" id="pickDay" aria-label="Go to a day">📅<span class="hide-s"> Go to</span></button>
-    <span class="spacer"></span><button class="badge" id="todoBadge" style="display:none"></button><span class="info" id="sync">Saved on this device</span>
+    <button class="tb todo-btn" id="todoBadge" aria-label="To-do list">☑️<span class="tcount" id="todoCount"></span></button>
+    <span class="spacer"></span><span class="info" id="sync">Saved on this device</span>
   </div>
   <div class="todaybar" id="todayBar"></div>
   <div class="chips" id="chips"></div>
@@ -513,7 +516,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 /* ================= Helpers ================= */
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 // Week columns follow the "Week starts on" setting (default Saturday). Fri & Sat are shaded as the weekend.
-const APP_VERSION = '2026.12.08-a';
+const APP_VERSION = '2026.12.08-b';
 const DOW_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], WEEKEND_DOW = [5, 6];
 let DAYS, COL2DOW, WEEKEND;
 const WS = () => (ui.weekStart ?? 6);
@@ -1043,7 +1046,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) hidde
 function openMore() {
   const last = redoStack.length ? redoStack[redoStack.length - 1].label : '';
   showSheet('More', `<div class="menu-list">
-    <button data-m="todo"><span class="mi">☑️</span><span>To-do list<small>Things to do that aren't tied to a day, place or time</small></span></button>
     <button data-m="redo" ${redoStack.length ? '' : 'disabled'}><span class="mi">↷</span><span>Redo<small>${last ? esc('Bring back: ' + last) : 'Nothing to redo'}</small></span></button>
     <button data-m="share"><span class="mi">📤</span><span>Share & export<small>Send your schedule or add it to your phone's calendar</small></span></button>
     <button data-m="set"><span class="mi">⚙️</span><span>Settings<small>Places, colours, text size, templates, backup</small></span></button>
@@ -1064,7 +1066,7 @@ function updateNextPrayer() {   // the "today" bar at the top
   let html = '';
   html += cur.map(e => chip(e, 'Now', e.end ? '→ ' + fmtTime(e.end) : fmtTime(e.start))).join('');
   if (nxt) html += chip(nxt, 'Next', `${fmtTime(nxt.start)} (in ${inTime(toMin(nxt.start) - n)})`);
-  if (!cur.length && !nxt) html += `<button class="tb" data-pick="1"><small>Today</small> ${list.length ? 'done for the day ✓' : 'nothing timed'}</button>`;
+  if (!cur.length && !nxt) html += `<button class="tb" data-pick="1">${list.length ? 'done for the day ✓' : 'nothing timed'}</button>`;
   const np = nextPrayer();
   if (np) html += `<button class="tb" data-today="1"><small>🕌</small> <b class="np">${np.name}</b> <span class="tm">${fmtTime(np.time)}</span></button>`;
   const bar = document.getElementById('todayBar'); bar.innerHTML = html;
@@ -2288,7 +2290,8 @@ function unfinished() {   // tasks not ticked on past days (last 30 days, since 
 }
 function updateTodoBadge() {
   const n = unfinished().length, g = (db.todos || []).filter(t => !t.done).length, el = document.getElementById('todoBadge');
-  el.style.display = n || g ? '' : 'none'; el.textContent = [g && `☑︎ ${g} to-do`, n && `↺ ${n} unfinished`].filter(Boolean).join(' · ');
+  const c = document.getElementById('todoCount'); c.textContent = g + n || ''; c.style.display = g + n ? '' : 'none';
+  el.setAttribute('aria-label', `To-do list${g ? ', ' + g + ' to do' : ''}${n ? ', ' + n + ' unfinished' : ''}`);
 }
 function openTodo() {
   const list = unfinished(), todos = db.todos || [];
@@ -3130,7 +3133,7 @@ function tourSteps() {
     { title:'Inside a day', text:'<b>Tap a place</b> to edit it. <b>Tick the small box</b> next to a task when it\'s done. Tap the <b>bin</b> at the end of a task to delete just that task (it asks first). <b>Press and hold</b> a place for notes, reminder, repeat, copy, move or delete. At the bottom, <b>Quick add</b> puts one of your usual places and times on that day. Tap <b>Done</b> after changing something and it asks <b>Save changes?</b>' },
     { title:'Repeating plans', text:'Changes to a repeating plan apply to <b>this day only</b> unless you choose more. When deleting, you choose exactly which days: one day, specific dates, a weekday every week or every other week, and more. You always see what will happen before anything is deleted.' },
     { title:'Other… (type it)', text:'Lists of choices also have <b>Other…</b>: type what you want, like <i>"every other Monday in January"</i> or <i>"every day except Friday"</i>. The app shows what it understood before doing anything.' },
-    { sel:['#moreBtn'], title:'To-do list', text:'<b>More → To-do list</b> holds things to do that aren\'t tied to a day, place or time. The <b>☑︎ to-do</b> badge at the top shows how many are left.' },
+    { sel:['#todoBadge'], title:'To-do list', text:'The <b>☑️ button</b> at the top opens your to-do list: things to do that aren\'t tied to a day, place or time. The red number shows how many are left.' },
     { sel:['#remBtn'], title:'Reminders', text:'Set reminders for places and for each prayer, at adhan time and before the next prayer. Turn on notifications here too.' },
     { sel:['#moreBtn'], title:'More: settings, sharing, help', text:'Tap <b>More</b> for Redo, sharing and exporting, Help and Settings. In Settings you can rename and recolour places, change the text size, choose which day the week starts on and the hours the Week view shows, manage templates, back up your calendar, or reset it to start over.' },
     { sel:['#undoBtn'], title:'Undo and redo', text:'Changed or deleted something by mistake? Tap <b>Undo</b> at the bottom. To bring it back again, use <b>Redo</b> in More.' },
