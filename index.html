@@ -52,7 +52,15 @@
   .spacer { flex:1; }
   .icon-btn.navarrow { font-size:28px; padding:2px 10px 6px; min-width:40px; min-height:40px; }
   .row2 .tb.pick { padding:7px 11px; font-size:14px; margin-left:2px; }
-  .todaybar .tb { padding:7px 11px; font-size:13px; }
+  .todaybar .tb { flex:0 1 auto; min-width:0; display:flex; align-items:baseline; gap:4px; padding:7px 9px; font-size:12.5px; border-radius:0; background:none; }
+  .todaybar .tb + .tb { border-left:1px solid rgba(128,128,128,.28); }
+  .todaybar .tb:last-child { flex-shrink:0; }
+  .todaybar .nowdot { flex:none; align-self:center; width:7px; height:7px; border-radius:50%; background:var(--accent); }
+  .todaybar .tb b { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .todaybar .tb small, .todaybar .tb .tm { flex:none; }
+  .todaybar .tb small { font-size:10px; }
+  @media (max-width:440px) { .todaybar .tb { padding:7px 6px; font-size:12px; gap:3px; letter-spacing:-.1px; } }
+  @media (max-width:350px) { .todaybar .tb { padding:7px 4px; font-size:11px; } .todaybar .nextl { display:none; } }
   @media (max-width:440px) { .hide-s { display:none; } .icon-btn.navarrow { padding:2px 6px 6px; min-width:34px; } }
   #today { white-space:nowrap; display:inline-flex; align-items:baseline; gap:4px; padding:6px 4px 6px 6px; }
   .tdate { font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; }
@@ -75,8 +83,8 @@
     .bnav { position:sticky; bottom:0; }
   }
   @media (max-width:440px) { .row2 { gap:2px; } .icon-btn { padding:4px 5px; font-size:19px; } .seg button { padding:5px 9px; } }
-  #sync { cursor:pointer; }
   .info { font-size:12px; color:var(--muted); white-space:nowrap; }
+  #sync { cursor:pointer; flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; text-align:right; }
   .info .np { color:var(--prayer); font-weight:600; }
   .chips { display:flex; gap:6px; overflow-x:auto; padding:8px 0 4px; scrollbar-width:none; }
   .chips::-webkit-scrollbar { display:none; }
@@ -221,9 +229,6 @@
   .bn.fab { flex:none; width:58px; height:58px; min-height:0; border-radius:50%; background:var(--accent); justify-content:center; margin:-22px 6px 4px;
     box-shadow:0 4px 14px rgba(224,83,61,.45); padding:0; }
   .bn.fab svg { color:#fff; } .bn.fab:active { transform:scale(.94); }
-  .tsum { display:flex; align-items:center; gap:10px; background:var(--soft); border-radius:12px; padding:9px 8px 9px 12px; margin:4px 0 6px; font-size:14px; cursor:pointer; line-height:1.35; }
-  .tsum > span { flex:1; } .tsum b { font-weight:700; } .tsum .np { color:var(--prayer); font-weight:600; }
-  .tsum button { background:none; border:none; color:var(--muted); font-size:18px; padding:2px 6px; cursor:pointer; }
   .menu-list button { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid var(--line);
     padding:15px 4px; font-size:17px; color:var(--text); cursor:pointer; }
   .menu-list button:disabled { opacity:.4; } .menu-list button small { display:block; color:var(--muted); font-size:13px; margin-top:2px; }
@@ -310,8 +315,7 @@
   #sPlaces button.on { background:var(--c); color:var(--ci,#fff); border-style:solid; border-color:var(--c); }
   .preview { background:var(--soft); border-radius:12px; padding:12px; font:13px/1.45 -apple-system, system-ui, sans-serif; white-space:pre-wrap; max-height:220px; overflow:auto; margin:0 0 10px; }
   .warnbox { border:1.5px solid var(--accent); }
-  .todaybar { display:flex; flex-wrap:wrap; gap:6px; padding:8px 0 2px; }
-  .todaybar::-webkit-scrollbar { display:none; }
+  .todaybar { display:flex; width:fit-content; max-width:100%; margin-top:6px; background:var(--soft); border-radius:10px; overflow:hidden; }
   .tb { flex:none; border:none; background:var(--soft); color:var(--text); border-radius:12px; padding:8px 12px; font-size:14px; cursor:pointer; white-space:nowrap; }
   .tb small { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.3px; }
   .tb .np { color:var(--prayer); }
@@ -408,11 +412,10 @@
     <button class="icon-btn navarrow" id="prev" aria-label="Previous">‹</button>
     <button class="icon-btn navarrow" id="next" aria-label="Next">›</button>
     <button class="tb todo-btn" id="todoBadge" aria-label="To-do list">☑️<span class="tcount" id="todoCount"></span></button>
-    <span class="spacer"></span><span class="info" id="sync">Saved on this device</span>
+    <span class="info" id="sync">Saved on this device</span>
   </div>
   <div class="todaybar" id="todayBar"></div>
   <div class="chips" id="chips"></div>
-  <div class="tsum" id="todaySum" style="display:none"></div>
 </header>
 
 <div id="main"></div>
@@ -1025,23 +1028,6 @@ function bindSwipe(el) {
 // Display order of a plan's tasks: timed ones by time, then untimed ones in the order written
 const taskOrder = e => e.tasks.map((t, i) => i).sort((a, b) => { const x = taskT(e, a), y = taskT(e, b); return x && y ? x.localeCompare(y) || a - b : x ? -1 : y ? 1 : a - b; });
 const endMin = e => toMin(e.end) > toMin(e.start) ? toMin(e.end) : toMin(e.start) + 60;
-const inTime = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
-/* Short summary of today, shown when the app opens (and again after it's been away a while) */
-let sumShow = true, sumTimer = null;
-function renderTodaySum() {
-  const el = document.getElementById('todaySum'); if (!el) return;
-  if (!sumShow) { el.style.display = 'none'; return; }
-  const t = todayIso(), list = entriesFor(t, true), np = nextPrayer();
-  const tasks = list.reduce((n, e) => { const d = doneSet(e, t), dr = new Set(e.drop[t] || []); return n + e.tasks.filter((x, i) => x && !d.has(i) && !dr.has(i)).length; }, 0);
-  const parts = list.length ? list.slice(0, 3).map(e => `<b style="color:${txt(place(e.placeId).color)}">${esc(place(e.placeId).name)}</b>${e.start ? ' ' + fmtRange(e.start, e.end) : ''}`).join(', ') + (list.length > 3 ? ` +${list.length - 3}` : '') : 'Nothing planned';
-  el.innerHTML = `<span>☀️ <b>Today:</b> ${parts}${tasks ? ` · ${tasks} task${tasks > 1 ? 's' : ''} to do` : ''}${np ? ` · next prayer <span class="np">${np.name} ${fmtTime(np.time)}</span>` : ''}</span><button aria-label="Hide">✕</button>`;
-  el.style.display = '';
-  el.onclick = ev => { if (ev.target.closest('button')) { sumShow = false; renderTodaySum(); return; } cursor = parse(t); render(); openDay(t); };
-  clearTimeout(sumTimer); sumTimer = setTimeout(() => { sumShow = false; renderTodaySum(); }, 20000);
-}
-let hiddenAt = 0;
-document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 30 * 60000) { sumShow = true; renderTodaySum(); } });
-
 /* "More" menu: the things you need less often */
 function openMore() {
   const last = redoStack.length ? redoStack[redoStack.length - 1].label : '';
@@ -1062,17 +1048,16 @@ function updateNextPrayer() {   // the "today" bar at the top
   const list = entriesFor(t, true).filter(e => e.start);
   const cur = list.filter(e => toMin(e.start) <= n && n < endMin(e));
   const nxt = list.find(e => toMin(e.start) > n);
-  const chip = (e, label, extra) => `<button class="tb" data-today="1"><small>${label}</small> <b style="color:${txt(place(e.placeId).color)}">${esc(place(e.placeId).name)}</b> <span class="tm">${extra}</span></button>`;
+  const chip = (e, label, extra) => `<button class="tb" data-today="1">${label} <b style="color:${txt(place(e.placeId).color)}">${esc(place(e.placeId).name)}</b> <span class="tm">${extra}</span></button>`;
   let html = '';
-  html += cur.map(e => chip(e, 'Now', e.end ? '→ ' + fmtTime(e.end) : fmtTime(e.start))).join('');
-  if (nxt) html += chip(nxt, 'Next', `${fmtTime(nxt.start)} (in ${inTime(toMin(nxt.start) - n)})`);
+  if (cur.length) html += chip(cur[0], '<span class="nowdot" role="img" aria-label="Now"></span>', (cur[0].end ? '→ ' + fmtTime(cur[0].end) : fmtTime(cur[0].start)) + (cur.length > 1 ? ` +${cur.length - 1}` : ''));
+  if (nxt) html += chip(nxt, '<small class="nextl">Next</small>', fmtTime(nxt.start));
   if (!cur.length && !nxt) html += `<button class="tb" data-pick="1">${list.length ? 'done for the day ✓' : 'nothing timed'}</button>`;
   const np = nextPrayer();
   if (np) html += `<button class="tb" data-today="1"><small>🕌</small> <b class="np">${np.name}</b> <span class="tm">${fmtTime(np.time)}</span></button>`;
   const bar = document.getElementById('todayBar'); bar.innerHTML = html;
   bar.querySelectorAll('[data-today]').forEach(b => b.onclick = () => { cursor = parse(t); render(); openDay(t); });
   bar.querySelectorAll('[data-pick]').forEach(b => b.onclick = openDayPicker); 
-  renderTodaySum();
 }
 
 // Next day (after the given one) that a repeating item happens on
@@ -2925,7 +2910,7 @@ function syncFail(e) {
     : /404|relation|timetables/i.test(m) ? 'The sync storage is not set up (timetables table missing).'
     : /fetch|network|load failed/i.test(m) ? "Can't reach the sync service from this network. Try mobile data or another Wi-Fi."
     : 'Sync error: ' + m;
-  setSync(navigator.onLine ? '⚠️ Not synced · tap for details' : 'Offline · saved on this device');
+  setSync(navigator.onLine ? '⚠️ Not synced' : 'Offline · saved on this device');
 }
 // Combine two calendars: everything from both, account wins when the same item/place exists in both
 function mergeData(remote, local) {
